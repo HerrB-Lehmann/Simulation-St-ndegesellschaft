@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ein Tag in der Ständegesellschaft</title>
+  <style>
+    :root{
+      --ink:#1f2633; --muted:#657084; --paper:#f4ead2; --paper2:#fff8e8;
+      --blue:#172b4d; --blue2:#243f6b; --gold:#b9872c; --brown:#76513a;
+      --red:#9b2f2f; --green:#356d4d; --line:rgba(31,38,51,.14);
+      --shadow:0 18px 45px rgba(31,38,51,.18); --radius:8px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(185,135,44,.18), transparent 28rem),
+        radial-gradient(circle at 88% 18%, rgba(53,109,77,.15), transparent 24rem),
+        linear-gradient(135deg,#efe1c2 0%,#f8f0dc 45%,#d9c39b 100%);
+      min-height:100vh;
+    }
+    body:before{
+      content:""; position:fixed; inset:0; pointer-events:none; opacity:.24;
+      background-image:linear-gradient(90deg,rgba(23,43,77,.05) 1px,transparent 1px),linear-gradient(rgba(23,43,77,.04) 1px,transparent 1px);
+      background-size:26px 26px;
+    }
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:1400px;margin:0 auto;padding:18px}
+    .topbar,.panel,.card,.event,.option,.modal{
+      border:1px solid var(--line); background:rgba(255,248,232,.88); box-shadow:var(--shadow);
+      backdrop-filter:blur(8px); border-radius:var(--radius);
+    }
+    .topbar{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:16px}
+    .brand{display:flex;gap:12px;align-items:center;min-width:0}
+    .seal{
+      width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+      background:radial-gradient(circle,#e8c77b 0 38%,#b9872c 39% 64%,#76513a 65%); color:#fff; font-weight:900;
+      box-shadow:inset 0 0 0 3px rgba(255,248,232,.65)
+    }
+    h1,h2,h3{margin:0;letter-spacing:0;color:var(--blue)}
+    h1{font-size:clamp(1.35rem,3vw,2.15rem);line-height:1.05}
+    h2{font-size:1.25rem} h3{font-size:1rem}
+    .subtitle{color:var(--muted);font-size:.94rem;margin-top:4px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .btn{
+      border:1px solid rgba(23,43,77,.18); background:#fff8e8; color:var(--blue);
+      border-radius:7px; padding:9px 11px; font-weight:750; min-height:40px;
+    }
+    .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(31,38,51,.12)}
+    .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .btn.warn{background:#fff0e6;color:#8a2d23;border-color:rgba(155,47,47,.28)}
+    .grid{display:grid;grid-template-columns:330px minmax(0,1fr) 360px;gap:16px;align-items:start}
+    .panel{padding:14px}
+    .hidden{display:none!important}
+    .notice{border-left:4px solid var(--gold);padding:10px 12px;background:rgba(185,135,44,.11);border-radius:6px;color:#3d3427;margin:12px 0}
+    .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+    label{display:grid;gap:6px;color:var(--blue);font-weight:800;font-size:.9rem}
+    input,select{
+      width:100%;border:1px solid rgba(31,38,51,.18);border-radius:7px;background:#fffdf5;color:var(--ink);padding:10px 11px;
+    }
+    .create{max-width:980px;margin:22px auto}
+    .create .panel{padding:18px}
+    .rolePreview{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .mini{padding:10px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.42)}
+    .mini b{display:block;color:var(--blue);font-size:.82rem}.mini span{font-size:1.1rem;font-weight:850}
+    .identity{display:grid;gap:7px;margin-bottom:12px}
+    .identity .role{font-weight:900;color:var(--blue);font-size:1.08rem}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{border:1px solid var(--line);border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.45);font-size:.82rem;color:#354056}
+    .stat{margin:9px 0}
+    .statHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.84rem;font-weight:850;color:var(--blue)}
+    .bar{height:10px;background:rgba(31,38,51,.1);border-radius:999px;overflow:hidden;margin-top:4px}
+    .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),#88a65b)}
+    .fill.bad{background:linear-gradient(90deg,var(--red),#d3844c)}
+    .fill.mid{background:linear-gradient(90deg,var(--gold),#d6b05f)}
+    .event{padding:16px;position:relative;overflow:hidden}
+    .phase{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .phaseBadge{display:inline-flex;align-items:center;gap:7px;background:var(--blue);color:white;border-radius:999px;padding:7px 10px;font-weight:850;font-size:.86rem}
+    .event h2{font-size:clamp(1.35rem,2.4vw,2rem);margin-bottom:8px}
+    .eventText{font-size:1.02rem;line-height:1.55;max-width:74ch}
+    .info{margin-top:12px;border:1px dashed rgba(23,43,77,.28);border-radius:7px;padding:10px 11px;background:rgba(23,43,77,.05);line-height:1.45}
+    .info b{color:var(--blue)}
+    .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+    .compareGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+    .actorCard{border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.48);padding:10px;min-width:0;overflow:hidden}
+    .actorCard.player{outline:2px solid rgba(185,135,44,.28)}
+    .actorCard b{display:block;color:var(--blue);font-size:.88rem;line-height:1.18;margin-bottom:4px;overflow-wrap:anywhere}
+    .actorMeta{color:var(--muted);font-size:.78rem;line-height:1.28}
+    .actorChoice{margin-top:7px;font-size:.8rem;line-height:1.3}
+    .actorStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+    .actorStats span{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:rgba(255,248,232,.72);font-size:.72rem;line-height:1.08;font-weight:800;color:#354056;min-width:0;overflow-wrap:anywhere}
+    .option{
+      text-align:left;padding:12px;border-color:rgba(31,38,51,.16);background:rgba(255,253,245,.9);min-height:128px;
+      display:flex;flex-direction:column;gap:8px;position:relative;box-shadow:0 8px 22px rgba(31,38,51,.08)
+    }
+    .option:not(:disabled):hover{outline:2px solid rgba(185,135,44,.35)}
+    .option:disabled{opacity:.58;cursor:not-allowed;filter:grayscale(.25)}
+    .optionTitle{display:flex;align-items:center;gap:8px;font-weight:950;color:var(--blue)}
+    .icon{
+      width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+      background:#f0dfb7;border:1px solid rgba(118,81,58,.22);font-size:1rem
+    }
+    .effects{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+    .effect{font-size:.75rem;border-radius:999px;padding:3px 7px;background:rgba(53,109,77,.12);color:#265239;font-weight:800}
+    .effect.neg{background:rgba(155,47,47,.12);color:#852b2b}
+    .locked{font-size:.82rem;color:#792e28;font-weight:850}
+    .daySummary{margin-top:14px;padding:12px;border-radius:7px;background:rgba(53,109,77,.11);border:1px solid rgba(53,109,77,.18)}
+    .chronicle{max-height:62vh;overflow:auto;padding-right:4px}
+    .entry{border-left:3px solid var(--gold);padding:8px 0 9px 10px;margin:0 0 8px;color:#354056;font-size:.9rem;line-height:1.25}
+    .entry b{color:var(--blue);font-size:.96rem;line-height:1.2}
+    .entry small{display:block;color:var(--muted);font-size:.78rem;line-height:1.22;margin:2px 0 3px}
+    .entryChoice{margin-top:2px}
+    .entryText{color:#445069}
+    .entryCompare{margin-top:6px;display:grid;gap:3px}
+    .entryCompare span{display:block;border-radius:6px;background:rgba(255,255,255,.42);border:1px solid rgba(31,38,51,.1);padding:4px 6px;color:#5f6b80;font-size:.76rem;line-height:1.18}
+    .term{border-bottom:1px dotted var(--blue);font-weight:850;color:var(--blue);position:relative;cursor:help}
+    .term:hover:after{
+      content:attr(data-tip);position:absolute;z-index:5;left:0;top:1.45em;width:min(280px,80vw);background:#162742;color:#fff;
+      padding:9px;border-radius:7px;font-weight:500;line-height:1.35;box-shadow:0 12px 30px rgba(0,0,0,.28)
+    }
+    .endGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+    .questionList{display:grid;gap:8px;margin-top:10px}
+    .questionList div{padding:9px 10px;background:rgba(255,255,255,.42);border:1px solid var(--line);border-radius:7px}
+    @media (max-width:1080px){.grid{grid-template-columns:1fr 1fr}.main{grid-column:1/-1;order:-1}.chronPanel{grid-column:1/-1}.chronicle{max-height:300px}}
+    @media (max-width:720px){.app{padding:10px}.topbar{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start}.grid,.form,.options,.rolePreview,.endGrid,.compareGrid{grid-template-columns:1fr}.panel{padding:12px}.option{min-height:auto}.seal{width:38px;height:38px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal">S</div>
+      <div>
+        <h1>Ein Tag in der Ständegesellschaft</h1>
+        <div class="subtitle">Historische Simulation zu Alltag, Privilegien und ungleichen Handlungsmöglichkeiten</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="saveBtn">Speichern</button>
+      <button class="btn" id="loadBtn">Laden</button>
+      <button class="btn" id="newBtn">Neues Spiel</button>
+      <button class="btn warn" id="deleteBtn">Spielstand löschen</button>
+    </div>
+  </header>
+
+  <main id="createScreen" class="create">
+    <section class="panel">
+      <h2>Figur erstellen</h2>
+      <p class="notice">Diese Simulation vereinfacht regionale und zeitliche Unterschiede, um Grundprinzipien der Ständegesellschaft sichtbar zu machen.</p>
+      <div class="form">
+        <label>Stand / soziale Lage
+          <select id="estateInput"></select>
+        </label>
+        <label>Geschlecht
+          <select id="genderInput">
+            <option value="männlich">männlich</option>
+            <option value="weiblich">weiblich</option>
+          </select>
+        </label>
+        <label>Familienstatus
+          <select id="familyInput">
+            <option value="unverheiratet">unverheiratet</option>
+            <option value="verheiratet">verheiratet</option>
+            <option value="verwitwet">verwitwet</option>
+            <option value="im Kloster / geistlicher Stand">im Kloster / geistlicher Stand</option>
+            <option value="im Dienst">im Dienst</option>
+          </select>
+        </label>
+        <label>Name der Figur
+          <input id="nameInput" placeholder="optional">
+        </label>
+      </div>
+      <div class="rolePreview" id="rolePreview"></div>
+      <p class="notice">Rechte und Pflichten waren modellhaft nicht als gleiche Bürgerrechte gedacht, sondern häufig an Stand, Herkunft, Besitz, Geschlecht, Ort und Rechtsstatus gebunden.</p>
+      <button class="btn primary" id="startBtn">Simulation beginnen</button>
+    </section>
+  </main>
+
+  <main id="gameScreen" class="grid hidden">
+    <aside class="panel">
+      <div class="identity" id="identity"></div>
+      <div id="stats"></div>
+    </aside>
+    <section class="main">
+      <div class="event" id="eventCard"></div>
+    </section>
+    <aside class="panel chronPanel">
+      <h2>Ereignis-Chronik</h2>
+      <div class="chronicle" id="chronicle"></div>
+    </aside>
+  </main>
+
+  <main id="endScreen" class="create hidden">
+    <section class="panel" id="endReport"></section>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const MAX_DAYS = 30;
+const SAVE_KEY = "staendegesellschaft_spielstand_v1";
+const phases = ["Morgen: Grundbedürfnisse, Arbeit, Pflichten","Vormittag: zufälliges Alltagsproblem","Mittag: soziale Begegnung","Nachmittag: Entscheidung / Konflikt","Abend: Auswertung des Tages"];
+const statLabels = {
+  besitz:"Besitz", gesundheit:"Gesundheit", hunger:"Hunger", erschoepfung:"Erschöpfung", nahrung:"Nahrungssicherheit",
+  recht:"Rechtsschutz", bildung:"Bildung", mobilitaet:"Mobilität", ruf:"Ruf", netzwerk:"Netzwerk",
+  abgaben:"Abgabenlast", abhaengigkeit:"Abhängigkeit", sicherheit:"Sicherheit", optionen:"Handlungsmöglichkeiten"
+};
+const harmfulStats = new Set(["hunger","erschoepfung","abgaben","abhaengigkeit"]);
+const privilegeStats = ["besitz","recht","bildung","mobilitaet","ruf","netzwerk","nahrung","sicherheit","optionen"];
+const termTips = {
+  Zehnt:"Kirchliche Abgabe, häufig ein Anteil von Ernte oder Einkommen; regional und zeitlich unterschiedlich.",
+  Frondienst:"Arbeitsdienst für eine Herrschaft, etwa auf Feldern, Wegen oder Gebäuden.",
+  Grundherrschaft:"Herrschaftsverhältnis über Land, Abgaben und Dienste; sehr verschieden nach Region und Zeit.",
+  Zunft:"Städtischer Berufsverband, der Ausbildung, Qualität, Zugang und gegenseitige Hilfe regeln konnte.",
+  Rechtsschutz:"Die praktische Möglichkeit, Ansprüche vor Gericht, Herrschaft, Stadt oder Institution durchzusetzen.",
+  Stand:"Rechtlich und sozial geordnete Gruppe mit eigenen Pflichten, Privilegien und Erwartungen.",
+  Privileg:"Sonderrecht oder Vorteil, etwa bei Abgaben, Gericht, Bildung, Versorgung, Amt oder sozialem Ansehen."
+};
+
+const estates = {
+  "Hoher Adel": {group:"adel", roleM:"junger Graf / Hofadliger", roleF:"Burgherrin / adlige Tochter", base:{besitz:90,gesundheit:78,hunger:8,erschoepfung:22,nahrung:88,recht:86,bildung:68,mobilitaet:76,ruf:75,netzwerk:88,abgaben:16,abhaengigkeit:22,sicherheit:82,optionen:86}},
+  "Niederer Adel": {group:"adel", roleM:"Ritter / kleiner Grundherr", roleF:"Ehefrau eines Ritters / adlige Witwe", base:{besitz:68,gesundheit:76,hunger:12,erschoepfung:32,nahrung:72,recht:76,bildung:54,mobilitaet:68,ruf:70,netzwerk:68,abgaben:25,abhaengigkeit:28,sicherheit:74,optionen:72}},
+  "Hoher Klerus": {group:"klerus", roleM:"Domherr / Abt", roleF:"Äbtissin / hochgestellte Nonne", base:{besitz:72,gesundheit:76,hunger:10,erschoepfung:28,nahrung:82,recht:82,bildung:88,mobilitaet:62,ruf:76,netzwerk:86,abgaben:12,abhaengigkeit:26,sicherheit:78,optionen:80}},
+  "Niederer Klerus": {group:"klerus", roleM:"Dorfpriester / Mönch", roleF:"Nonne / Klosterschwester", base:{besitz:42,gesundheit:74,hunger:18,erschoepfung:38,nahrung:64,recht:62,bildung:78,mobilitaet:45,ruf:66,netzwerk:72,abgaben:22,abhaengigkeit:38,sicherheit:66,optionen:62}},
+  "Stadtbürgertum": {group:"stadt", roleM:"Kaufmann / Ratsherr", roleF:"Kaufmannswitwe / Marktfrau", base:{besitz:64,gesundheit:74,hunger:18,erschoepfung:36,nahrung:62,recht:64,bildung:66,mobilitaet:58,ruf:62,netzwerk:68,abgaben:44,abhaengigkeit:34,sicherheit:62,optionen:65}},
+  "Zunfthandwerk": {group:"stadt", roleM:"Meister / Zunfthandwerker", roleF:"Handwerkerfrau / Meisterwitwe", base:{besitz:48,gesundheit:72,hunger:22,erschoepfung:48,nahrung:56,recht:55,bildung:48,mobilitaet:46,ruf:58,netzwerk:70,abgaben:52,abhaengigkeit:42,sicherheit:56,optionen:55}},
+  "Freie Bauern": {group:"bauern", roleM:"freier Bauer", roleF:"freie Bäuerin", base:{besitz:38,gesundheit:72,hunger:28,erschoepfung:58,nahrung:48,recht:42,bildung:18,mobilitaet:38,ruf:52,netzwerk:50,abgaben:62,abhaengigkeit:48,sicherheit:48,optionen:42}},
+  "Hörige / abhängige Bauern": {group:"abhaengig", roleM:"höriger Bauer", roleF:"hörige Bäuerin", base:{besitz:24,gesundheit:70,hunger:34,erschoepfung:66,nahrung:38,recht:24,bildung:10,mobilitaet:14,ruf:44,netzwerk:45,abgaben:78,abhaengigkeit:82,sicherheit:35,optionen:26}},
+  "Gesinde / Dienstboten": {group:"dienst", roleM:"Knecht / Diener", roleF:"Magd / Dienstbotin", base:{besitz:16,gesundheit:72,hunger:30,erschoepfung:68,nahrung:42,recht:22,bildung:12,mobilitaet:24,ruf:42,netzwerk:36,abgaben:36,abhaengigkeit:76,sicherheit:38,optionen:28}},
+  "Tagelöhner / landlose Arme": {group:"arm", roleM:"Tagelöhner / landloser Arbeiter", roleF:"Tagelöhnerin / landlose Arme", base:{besitz:8,gesundheit:68,hunger:42,erschoepfung:64,nahrung:22,recht:14,bildung:8,mobilitaet:30,ruf:34,netzwerk:26,abgaben:30,abhaengigkeit:62,sicherheit:24,optionen:18}}
+};
+
+let game = null;
+
+function clamp(n){ return Math.max(0, Math.min(100, Math.round(Number(n)||0))); }
+function copy(o){ return JSON.parse(JSON.stringify(o)); }
+function rand(){ game.seed = (game.seed * 1664525 + 1013904223) >>> 0; return game.seed / 4294967296; }
+function pick(arr){ return arr[Math.floor(rand()*arr.length)]; }
+function seasonFor(day){ return ["Frühling","Sommer","Herbst","Winter"][Math.floor((day-1)/8)%4]; }
+function hasGroup(g,...names){ return names.includes(estates[g.character.estate].group); }
+function genderNoun(){ return game.character.gender === "weiblich" ? "weiblich" : "männlich"; }
+function roleName(estate, gender, family){
+  const e = estates[estate];
+  let r = gender === "weiblich" ? e.roleF : e.roleM;
+  if(family === "verwitwet" && gender === "weiblich") r = r.replace("adlige Tochter","adlige Witwe").replace("Handwerkerfrau","Meisterwitwe");
+  if(family.includes("Kloster") && e.group !== "klerus") r += " mit geistlicher Bindung";
+  return r;
+}
+function calculateStart(estate, gender, family){
+  const stats = copy(estates[estate].base);
+  if(gender === "weiblich"){
+    stats.mobilitaet -= 8; stats.recht -= 7; stats.optionen -= 6; stats.ruf += 3; stats.abhaengigkeit += 8;
+    if(estates[estate].group === "adel" || estates[estate].group === "klerus"){ stats.netzwerk += 4; stats.bildung += 3; }
+  } else { stats.mobilitaet += 3; stats.recht += 3; }
+  if(family === "verheiratet"){ stats.netzwerk += 7; stats.abhaengigkeit += gender === "weiblich" ? 12 : 4; stats.ruf += 3; }
+  if(family === "verwitwet"){ stats.recht += gender === "weiblich" ? 8 : 2; stats.optionen += 6; stats.netzwerk -= 3; stats.ruf += 2; }
+  if(family === "im Kloster / geistlicher Stand"){ stats.bildung += 14; stats.netzwerk += 10; stats.nahrung += 8; stats.mobilitaet -= 10; stats.abhaengigkeit += 8; }
+  if(family === "im Dienst"){ stats.nahrung += 8; stats.besitz -= 8; stats.abhaengigkeit += 14; stats.optionen -= 5; }
+  Object.keys(stats).forEach(k=>stats[k]=clamp(stats[k]));
+  return stats;
+}
+
+function condition(label, test){ return {label, test}; }
+const C = {
+  wealth:n=>condition("zu wenig Besitz", g=>g.stats.besitz>=n),
+  network:n=>condition("zu schwaches Netzwerk", g=>g.stats.netzwerk>=n),
+  law:n=>condition("zu geringer Rechtsschutz", g=>g.stats.recht>=n),
+  edu:n=>condition("zu geringe Bildung", g=>g.stats.bildung>=n),
+  mob:n=>condition("zu geringe Mobilität", g=>g.stats.mobilitaet>=n),
+  rep:n=>condition("zu niedriger Ruf", g=>g.stats.ruf>=n),
+  noble:condition("kein adliger Stand", g=>["adel"].includes(estates[g.character.estate].group)),
+  clergy:condition("kein geistlicher Stand", g=>["klerus"].includes(estates[g.character.estate].group) || g.character.family.includes("Kloster")),
+  city:condition("keine städtischen Rechte/Zunftnähe", g=>["stadt"].includes(estates[g.character.estate].group)),
+  dependent:condition("keine Bindung an Herrschaft/Dienst", g=>g.stats.abhaengigkeit>=55),
+  woman:condition("nur für weibliche Rollen plausibel", g=>g.character.gender==="weiblich"),
+  man:condition("nur für männliche Rollen plausibel", g=>g.character.gender==="männlich"),
+  widow:condition("nur als Witwe/Witwer plausibel", g=>g.character.family==="verwitwet")
+};
+
+function opt(title, text, effects, req=[], tags=[]){ return {title,text,effects,req,tags}; }
+function event(id,title,desc,tags,season,groups,hint,options){
+  return {id,title,desc,tags,season:season||[],groups:groups||[],hint,options};
+}
+
+const events = [
+event("fieber","Fieber am Morgen","Du wachst mit Fieber auf. Pflichten warten trotzdem: Arbeit, Verwaltung, Gebet oder Dienst.",["krankheit"],[],[],"Krankheit traf alle Menschen, aber nicht alle konnten Pflege, Schonung oder Ersatzarbeit organisieren.",[
+  opt("Arzt oder Bader rufen","Bezahlte Hilfe verschafft Ruhe und Behandlung.",{besitz:-10,gesundheit:13,erschöpfung:-6,ruf:1},[C.wealth(34)],["besitz"]),
+  opt("Gemeinschaft um Hilfe bitten","Familie, Dorf, Zunft oder Kloster übernimmt einen Teil.",{netzwerk:-4,gesundheit:8,erschöpfung:-5,ruf:2},[C.network(45)],["netzwerk"]),
+  opt("Trotzdem arbeiten","Der Tag wird geschafft, aber der Körper bezahlt den Preis.",{gesundheit:-12,erschöpfung:13,hunger:4,besitz:2},[],["not"]),
+  opt("Dienstboten schicken","Andere erledigen deine Aufgaben; der Stand bleibt sichtbar.",{besitz:-4,gesundheit:10,ruf:2,optionen:1},[C.noble,C.wealth(55)],["stand"]),
+  opt("Klosterkrankenstation nutzen","Kräuterwissen und geregelte Versorgung helfen.",{gesundheit:11,netzwerk:2,ruf:1,erschöpfung:-7},[C.clergy],["bildung"])
+]),
+event("brotpreis","Brot wird teurer","Auf dem Markt kosten Brot und Mehl plötzlich mehr. Wer wenig Vorrat hat, spürt es sofort.",["hunger","markt"],[],[],"Preissteigerungen betrafen viele, doch Reserven, Vorräte und Kreditfähigkeit entschieden über die Folgen.",[
+  opt("Vorräte nutzen","Du überbrückst den Preissprung aus eigenen Beständen.",{nahrung:-8,hunger:-10,ruf:1},[condition("zu geringe Nahrungssicherheit",g=>g.stats.nahrung>=38)],["nahrung"]),
+  opt("Teurer einkaufen","Geld löst das Problem kurzfristig.",{besitz:-9,hunger:-12},[C.wealth(25)],["besitz"]),
+  opt("Weniger essen","Die Not wird verteilt, aber nicht aufgehoben.",{hunger:13,gesundheit:-5,erschöpfung:6},[],["not"]),
+  opt("Almosen oder Hilfe erbitten","Ein Bittgang kann helfen, kostet aber Unabhängigkeit.",{hunger:-7,abhaengigkeit:7,ruf:-2,netzwerk:1},[],["abhängigkeit"]),
+  opt("Zunft-/Stadthilfe anfragen","Städtische Netzwerke federn den Preis ab.",{hunger:-8,netzwerk:-3,ruf:2},[C.city,C.network(42)],["netzwerk"])
+]),
+event("zehnt","Der Zehnt wird eingefordert","Ein kirchlicher Bote erinnert an fällige Abgaben aus Ernte, Einkommen oder Vorrat.",["abgabe","kirche"],["Frühling","Herbst"],[],"Der Zehnt war eine häufige kirchliche Abgabe, aber Form und Höhe unterschieden sich stark nach Ort und Zeit.",[
+  opt("Ordentlich zahlen","Du vermeidest Streit mit Kirche und Nachbarn.",{besitz:-8,nahrung:-5,ruf:4,abgaben:-1},[C.wealth(18)],["recht"]),
+  opt("Aufschub verhandeln","Mit Ansehen oder Schriftkenntnis lässt sich Zeit gewinnen.",{ruf:-1,netzwerk:-2,abhaengigkeit:4},[condition("zu wenig Ruf oder Bildung",g=>g.stats.ruf+g.stats.bildung>=92)],["bildung"]),
+  opt("Naturalien abgeben","Du zahlst aus Vorräten statt Münzen.",{nahrung:-10,hunger:4,ruf:2},[condition("zu geringe Nahrungssicherheit",g=>g.stats.nahrung>=35)],["nahrung"]),
+  opt("Verbergen, was möglich ist","Riskant: Entdeckung schadet Ruf und Rechtsschutz.",{besitz:2,ruf:-8,recht:-5,sicherheit:-3},[],["not"]),
+  opt("Auf Privilegien verweisen","Ein privilegierter Stand kann Abgaben anders aushandeln.",{ruf:2,recht:3,abgaben:-4},[condition("kein privilegierter Stand",g=>["adel","klerus"].includes(estates[g.character.estate].group))],["stand"])
+]),
+event("frondienst","Frondienst an der Mühle","Die Herrschaft verlangt Arbeitsdienst. Deine eigenen Aufgaben bleiben liegen.",["arbeit","abgabe"],["Frühling","Sommer","Herbst"],["bauern","abhaengig"],"Frondienste waren Arbeitsleistungen für Herrschaften; Umfang und Rechtslage waren regional sehr unterschiedlich.",[
+  opt("Selbst hingehen","Du erfüllst die Pflicht, verlierst aber Kraft und Zeit.",{erschöpfung:12,gesundheit:-4,nahrung:-4,ruf:3},[],["pflicht"]),
+  opt("Ersatz bezahlen","Geld kauft Zeit, wenn genug Besitz vorhanden ist.",{besitz:-12,erschöpfung:-4,ruf:1},[C.wealth(36)],["besitz"]),
+  opt("Um Schonung bitten","Abhängige können bitten, nicht fordern.",{abhaengigkeit:5,ruf:-2,gesundheit:4},[C.dependent],["abhängigkeit"]),
+  opt("Nachbarn tauschen lassen","Ein starkes Dorfnetzwerk hilft.",{netzwerk:-5,erschöpfung:-6,ruf:2},[C.network(52)],["netzwerk"]),
+  opt("Nicht erscheinen","Kurzfristig sparst du Kraft, riskierst Strafe.",{erschöpfung:-6,ruf:-10,recht:-6,abhaengigkeit:8,sicherheit:-5},[],["not"])
+]),
+event("markttag","Markttag in der Stadt","Waren, Gerüchte und Preise treffen zusammen. Wer handeln darf und kann, hat Vorteile.",["markt","reise"],["Sommer","Herbst"],[],"Städte boten Marktzugang und Rechte, doch nicht alle Menschen konnten frei handeln oder reisen.",[
+  opt("Waren verkaufen","Du nutzt Marktchancen und Beziehungen.",{besitz:11,netzwerk:3,erschöpfung:5},[condition("zu wenig Besitz oder Mobilität",g=>g.stats.besitz+g.stats.mobilitaet>=75)],["mobilität"]),
+  opt("Nur Nötiges kaufen","Vorsichtige Versorgung für die nächsten Tage.",{besitz:-5,nahrung:8,hunger:-4},[C.wealth(12)],["nahrung"]),
+  opt("Zunftkontakt pflegen","Berufliche Regeln öffnen und schließen Möglichkeiten.",{netzwerk:8,ruf:3,besitz:-2},[C.city],["netzwerk"]),
+  opt("Zu Hause bleiben","Keine Reisekosten, aber auch keine Chance.",{erschöpfung:-3,optionen:-1},[],["not"]),
+  opt("Mit Begleitung reisen","Schutz und Ruf machen den Weg sicherer.",{besitz:-4,sicherheit:6,netzwerk:2},[condition("zu wenig Besitz oder Netzwerk",g=>g.stats.besitz+g.stats.netzwerk>=75)],["sicherheit"])
+]),
+event("landstreit","Streit um ein Stück Land","Ein Nachbar beansprucht eine Grenze anders, als du sie kennst.",["recht","streit"],[],["bauern","abhaengig","adel"],"Land, Nutzung und Grenzen waren häufige Konfliktfelder; Durchsetzung hing stark von Rechtsschutz und Stellung ab.",[
+  opt("Gericht oder Herrschaft anrufen","Rechtsschutz macht aus Ärger ein Verfahren.",{besitz:-4,recht:4,ruf:2},[C.law(45)],["recht"]),
+  opt("Zeugen sammeln","Netzwerk ersetzt kein Recht, kann es aber stützen.",{netzwerk:-3,recht:2,ruf:3},[C.network(48)],["netzwerk"]),
+  opt("Nachgeben","Du vermeidest Eskalation, verlierst aber Ressourcen.",{nahrung:-6,besitz:-5,sicherheit:2,ruf:-2},[],["not"]),
+  opt("Mit Gewalt drohen","Ehre und Waffenstatus können einschüchtern, aber riskieren Gegengewalt.",{ruf:2,sicherheit:-6,recht:-3},[C.noble],["stand"]),
+  opt("Schriftstück vorlegen","Lesen und Urkunden verändern die Lage.",{recht:7,ruf:2},[C.edu(58)],["bildung"])
+]),
+event("rufgeruecht","Ein hartnäckiges Gerücht","In Dorf, Stadt oder Hof wird über dein Verhalten gesprochen.",["ruf","geschlecht"],[],[],"Ruf war eine soziale Ressource. Für Frauen und Männer konnten unterschiedliche Erwartungen gelten, je nach Stand und Ort.",[
+  opt("Öffentlich widersprechen","Du stellst dich der Sache direkt.",{ruf:5,erschöpfung:4},[condition("zu niedriger Ruf oder Rechtsschutz",g=>g.stats.ruf+g.stats.recht>=85)],["recht"]),
+  opt("Verbündete sprechen lassen","Netzwerke können Rufschäden abfedern.",{netzwerk:-4,ruf:7},[C.network(48)],["netzwerk"]),
+  opt("Standesgemäß auftreten","Kleidung, Gaben und Auftreten beruhigen Beobachter.",{besitz:-6,ruf:6},[C.wealth(28)],["besitz"]),
+  opt("Schweigen und abwarten","Vielleicht verläuft es sich; sicher ist das nicht.",{ruf:-5,erschöpfung:2},[],["not"]),
+  opt("Familie oder Vormund einbeziehen","Soziale Kontrolle kann schützen und binden.",{ruf:4,abhaengigkeit:5,optionen:-1},[C.woman],["geschlecht"])
+]),
+event("reiseweg","Ein Wegzoll am Fluss","Eine Brücke oder Fähre kostet Geld; ohne Zahlung wird der Weg lang und unsicher.",["reise","recht"],["Sommer","Herbst"],[],"Zölle und Wegerechte prägten Mobilität. Reisen war nicht nur eine Frage des Wollens.",[
+  opt("Zoll bezahlen","Du kommst sicher und schnell weiter.",{besitz:-6,erschöpfung:-2,sicherheit:2},[C.wealth(18)],["besitz"]),
+  opt("Privileg vorzeigen","Stand oder Amt kann Wege öffnen.",{recht:2,ruf:1},[condition("kein passender Stand/kein Rechtsschutz",g=>g.stats.recht>=70 || ["adel","klerus"].includes(estates[g.character.estate].group))],["stand"]),
+  opt("Umweg nehmen","Geld wird gespart, Kraft und Sicherheit nicht.",{erschöpfung:9,sicherheit:-4,hunger:3},[],["not"]),
+  opt("Mit Handelszug reisen","Netzwerke machen Mobilität sicherer.",{netzwerk:-2,sicherheit:6,besitz:-2},[C.network(50)],["netzwerk"]),
+  opt("Reise aufgeben","Manche Pläne scheitern an Kosten und Bindung.",{optionen:-3,ruf:-1,erschöpfung:-2},[],["abhängigkeit"])
+]),
+event("heirat","Heiratsdruck","Familie, Herrschaft oder Nachbarschaft erwartet eine Entscheidung über Heirat, Mitgift oder Verbindung.",["familie","geschlecht"],[],[],"Heirat verband Gefühle, Besitz, Arbeit, Bündnisse und Rechtsstatus. Handlungsspielräume unterschieden sich stark.",[
+  opt("Verbindung strategisch nutzen","Heiratspolitik kann Netzwerke und Besitz sichern.",{netzwerk:8,besitz:3,ruf:4,abhaengigkeit:4},[condition("zu wenig Ruf oder Netzwerk",g=>g.stats.ruf+g.stats.netzwerk>=100)],["netzwerk"]),
+  opt("Mitgift/Abgabe leisten","Besitz löst den Druck teilweise.",{besitz:-12,ruf:5,abhaengigkeit:-2},[C.wealth(35)],["besitz"]),
+  opt("Widerspruch wagen","Das erhält Eigenraum, kann Ruf und Schutz kosten.",{optionen:3,ruf:-7,netzwerk:-4,sicherheit:-2},[],["not"]),
+  opt("Klösterliche Alternative suchen","Religiöse Institutionen konnten andere Wege öffnen.",{bildung:5,netzwerk:6,abhaengigkeit:3,mobilitaet:-3},[C.clergy],["bildung"]),
+  opt("Als Witwe selbst verhandeln","Witwen konnten je nach Stand eigene Spielräume besitzen.",{recht:5,optionen:5,ruf:2},[C.widow],["geschlecht"])
+]),
+event("diebstahl","Ein Diebstahl in der Nacht","Werkzeug, Münzen oder Vorrat fehlen. Der Verlust trifft nicht alle gleich.",["sicherheit","besitz"],[],[],"Eigentumsschutz hing von Nachbarschaft, Herrschaft, Stadtordnung und eigener Stellung ab.",[
+  opt("Wache oder Gericht einschalten","Institutioneller Schutz erhöht die Chance auf Ersatz.",{recht:3,sicherheit:3,besitz:-2},[C.law(48)],["recht"]),
+  opt("Nachbarn befragen","Soziale Nähe kann schneller helfen als formales Recht.",{netzwerk:-2,besitz:4,ruf:1},[C.network(45)],["netzwerk"]),
+  opt("Verlust hinnehmen","Ohne Schutz bleibt der Schaden bei dir.",{besitz:-9,nahrung:-4,hunger:4},[],["not"]),
+  opt("Verdächtigen öffentlich beschuldigen","Riskant, wenn Beweise fehlen.",{ruf:-4,sicherheit:-3,recht:-2,besitz:2},[],["not"]),
+  opt("Gefolge losschicken","Gewaltmacht und Stand erzeugen Druck.",{besitz:5,sicherheit:2,ruf:-1},[C.noble,C.wealth(45)],["stand"])
+]),
+event("krieg","Einquartierung von Soldaten","Bewaffnete Männer verlangen Unterkunft, Nahrung oder Geld.",["gewalt","krieg"],["Winter","Frühling"],[],"Kriege und Einquartierungen belasteten besonders jene, die wenig Schutz und geringe Verhandlungsmacht hatten.",[
+  opt("Quartier bezahlen und begrenzen","Geld kauft Ordnung im Chaos.",{besitz:-14,sicherheit:3,nahrung:-4},[C.wealth(45)],["besitz"]),
+  opt("Schutzbrief oder Amt nutzen","Privileg und Rechtstitel können Soldaten bremsen.",{recht:4,ruf:2,sicherheit:6},[condition("kein ausreichender Rechtsschutz/Stand",g=>g.stats.recht>=72 || ["adel","klerus"].includes(estates[g.character.estate].group))],["recht"]),
+  opt("Vorräte verstecken","Manchmal bleibt nur Vorsicht.",{nahrung:-2,sicherheit:-4,ruf:-2},[],["not"]),
+  opt("Nachbarn organisieren","Gemeinsames Auftreten senkt das Risiko.",{netzwerk:-5,sicherheit:7,ruf:2},[C.network(55)],["netzwerk"]),
+  opt("Alles gewähren","Der Konflikt bleibt klein, der Verlust groß.",{nahrung:-14,besitz:-8,hunger:8},[],["not"])
+]),
+event("feiertag","Religiöser Feiertag","Arbeit ruht teilweise, doch Teilnahme, Gaben und Sichtbarkeit werden erwartet.",["religion","ruf"],[],[],"Religiöse Feste strukturierten Zeit und Gemeinschaft; sie konnten entlasten und verpflichten.",[
+  opt("Anständig teilnehmen","Ruf und Netzwerk steigen, Arbeit bleibt liegen.",{ruf:5,netzwerk:3,erschöpfung:-3,nahrung:-2},[],["ruf"]),
+  opt("Spende geben","Gaben zeigen Stellung und Frömmigkeit.",{besitz:-7,ruf:7,netzwerk:2},[C.wealth(25)],["besitz"]),
+  opt("Trotzdem arbeiten","Not oder Pflicht lässt wenig Wahl.",{besitz:3,ruf:-5,erschöpfung:6},[],["not"]),
+  opt("Predigt oder Schrift auslegen","Bildung schafft Autorität.",{bildung:2,ruf:6,netzwerk:2},[C.edu(60)],["bildung"]),
+  opt("Klosterpflicht erfüllen","Regel und Gemeinschaft geben Struktur.",{ruf:4,netzwerk:4,erschöpfung:2},[C.clergy],["stand"])
+]),
+event("zunftregel","Die Zunft prüft die Arbeit","Qualität, Preise und Zugang werden kontrolliert.",["zunft","arbeit"],[],["stadt"],"Zünfte konnten Schutz bieten, aber auch Regeln, Beiträge und Ausschlüsse durchsetzen.",[
+  opt("Regeln genau erfüllen","Ordnung stärkt Ruf und beruflichen Schutz.",{ruf:5,netzwerk:4,besitz:-3},[C.city],["netzwerk"]),
+  opt("Beitrag zahlen","Mitgliedschaft kostet, stabilisiert aber.",{besitz:-8,netzwerk:5,recht:2},[C.city,C.wealth(25)],["besitz"]),
+  opt("Ausnahme erbitten","Ein guter Ruf öffnet Spielräume.",{ruf:-2,netzwerk:2,optionen:2},[C.rep(58)],["ruf"]),
+  opt("Heimlich billiger verkaufen","Kurzfristig Geld, langfristig Ärger.",{besitz:7,ruf:-9,recht:-4,netzwerk:-5},[],["not"]),
+  opt("Als Meisterwitwe Rechte sichern","Witwen konnten in manchen Städten Werkstattrechte weiterführen.",{recht:5,besitz:4,ruf:3},[C.woman,C.widow,C.city],["geschlecht"])
+]),
+event("schulden","Ein Gläubiger klopft an","Eine alte Schuld wird fällig. Aufschub ist nicht kostenlos.",["schulden"],[],[],"Schulden konnten Abhängigkeit vertiefen; Zugang zu günstigem Kredit war selbst ein Privileg.",[
+  opt("Sofort zahlen","Schmerzhaft, aber die Abhängigkeit sinkt.",{besitz:-14,abhaengigkeit:-9,ruf:3},[C.wealth(40)],["besitz"]),
+  opt("Neu verhandeln","Ruf und Schriftlichkeit helfen beim Aufschub.",{abhaengigkeit:4,ruf:1,besitz:-3},[condition("zu wenig Ruf oder Bildung",g=>g.stats.ruf+g.stats.bildung>=92)],["bildung"]),
+  opt("Netzwerk um Bürgschaft bitten","Hilfe gibt Luft, aber bindet sozial.",{netzwerk:-7,abhaengigkeit:3,besitz:4},[C.network(50)],["netzwerk"]),
+  opt("Schuld wachsen lassen","Heute entlastend, morgen schwerer.",{besitz:2,abhaengigkeit:12,ruf:-4},[],["not"]),
+  opt("Abgaben weiterreichen","Herrschaftliche Macht kann Lasten nach unten drücken.",{besitz:6,ruf:-4,abgaben:-2,abhaengigkeit:2},[C.noble],["stand"])
+]),
+event("todesfall","Tod in der Familie","Ein Mensch stirbt. Trauer, Arbeit, Erbe und Pflichten geraten durcheinander.",["familie","erbe"],[],[],"Familie war emotionale Gemeinschaft und wirtschaftliche Einheit; Tod konnte Besitz und Rechtsstatus verändern.",[
+  opt("Begräbnis standesgemäß ausrichten","Ruf wird gesichert, Kosten entstehen.",{besitz:-10,ruf:7,netzwerk:2},[C.wealth(28)],["ruf"]),
+  opt("Einfach bestatten","Du erfüllst das Nötige ohne Prunk.",{besitz:-3,ruf:1,erschöpfung:5},[],["not"]),
+  opt("Erbanspruch schriftlich sichern","Bildung und Rechtsschutz verhindern Verlust.",{recht:5,besitz:5},[C.edu(50),C.law(45)],["bildung"]),
+  opt("Verwandte um Hilfe bitten","Netzwerk trägt Trauer und Arbeit.",{netzwerk:-4,erschöpfung:-5,ruf:2},[C.network(45)],["netzwerk"]),
+  opt("Als Witwe Rechte ordnen","Der Status kann neue, aber umkämpfte Möglichkeiten öffnen.",{recht:6,optionen:5,abhaengigkeit:-4},[C.widow],["geschlecht"])
+]),
+event("geburt","Geburt im Haushalt","Ein Kind kommt zur Welt oder wird erwartet. Freude und Versorgungspflicht fallen zusammen.",["familie","gesundheit"],[],[],"Geburt berührte Arbeit, Erbe, Versorgung, Risiko und soziale Erwartungen.",[
+  opt("Hebamme bezahlen","Erfahrung senkt das Risiko.",{besitz:-8,gesundheit:6,ruf:2},[C.wealth(22)],["besitz"]),
+  opt("Frauen aus der Nachbarschaft holen","Gemeinschaftliche Hilfe ist wertvoll.",{netzwerk:-3,gesundheit:4,ruf:2},[C.network(42)],["netzwerk"]),
+  opt("Arbeit sofort fortsetzen","Not lässt wenig Ruhe.",{gesundheit:-8,erschöpfung:9,hunger:3},[],["not"]),
+  opt("Kirchlichen Segen suchen","Ritus und Gemeinschaft stärken Anerkennung.",{ruf:4,netzwerk:2,besitz:-2},[],["ruf"]),
+  opt("Erbfolge planen","Besitz und Schriftlichkeit machen Planung möglich.",{recht:3,optionen:3,ruf:1},[C.edu(50),C.wealth(45)],["bildung"])
+]),
+event("arbeitsunfall","Unfall bei der Arbeit","Ein Sturz, Schnitt oder Schlag unterbricht den Tag.",["krankheit","arbeit"],[],[],"Arbeitskraft war für viele die wichtigste Ressource; Ausfall traf Arme unmittelbarer.",[
+  opt("Auskurieren","Ruhe ist die beste Medizin, wenn man sie sich leisten kann.",{gesundheit:8,erschöpfung:-8,besitz:-4},[C.wealth(22)],["besitz"]),
+  opt("Weiterarbeiten","Die Pflicht bleibt, der Körper leidet.",{gesundheit:-10,erschöpfung:10,besitz:3},[],["not"]),
+  opt("Zunft- oder Dienstherrnhilfe","Institution oder Herrschaft trägt einen Teil.",{gesundheit:4,netzwerk:2,abhaengigkeit:3},[condition("keine passende Bindung",g=>estates[g.character.estate].group==="stadt" || g.stats.abhaengigkeit>=60)],["netzwerk"]),
+  opt("Klosterpflege","Geistliche Gemeinschaft versorgt die Wunde.",{gesundheit:9,erschöpfung:-5},[C.clergy],["stand"]),
+  opt("Ersatzkraft anweisen","Delegieren ist ein Privileg.",{besitz:-6,gesundheit:6,ruf:1},[condition("zu wenig Besitz/Optionen",g=>g.stats.besitz>=55 && g.stats.optionen>=55)],["stand"])
+]),
+event("brand","Feuer in der Nähe","Funken greifen auf Stall, Werkstatt oder Nachbarhaus über.",["sicherheit","besitz"],["Sommer","Winter"],[],"Brände waren in dicht gebauten Städten und Dörfern eine dauernde Gefahr.",[
+  opt("Löschkette organisieren","Gemeinschaft und Ruf bringen Menschen zusammen.",{netzwerk:3,ruf:5,sicherheit:5,erschöpfung:7},[C.rep(45)],["netzwerk"]),
+  opt("Besitz retten","Du sicherst Werte, riskierst Verletzung.",{besitz:3,gesundheit:-5,erschöpfung:6},[],["not"]),
+  opt("Wache oder Knechte einsetzen","Befehl und Personal begrenzen den Schaden.",{besitz:-5,sicherheit:8,ruf:2},[condition("zu wenig Stand/Besitz",g=>g.stats.besitz>=55 && (estates[g.character.estate].group==="adel" || estates[g.character.estate].group==="stadt"))],["stand"]),
+  opt("Nachbarn helfen","Solidarität stärkt späteren Rückhalt.",{netzwerk:6,ruf:4,erschöpfung:8},[],["netzwerk"]),
+  opt("Schaden hinnehmen","Ohne Mittel bleibt Verlust.",{besitz:-12,nahrung:-6,sicherheit:-4},[],["not"])
+]),
+event("wetter","Wetterumschwung","Regen, Frost oder Hitze stören Arbeit, Reisen und Vorräte.",["wetter"],[],[],"Wetterabhängigkeit prägte alle Lebenslagen, aber Vorräte und Schutz machten Folgen ungleich.",[
+  opt("Vorräte schonen","Voraussicht federt den Umschwung ab.",{nahrung:-3,hunger:-5,optionen:1},[condition("zu geringe Nahrungssicherheit",g=>g.stats.nahrung>=42)],["nahrung"]),
+  opt("Arbeit verschieben","Zeitlicher Spielraum ist selbst ein Vorteil.",{erschöpfung:-5,ruf:-1},[condition("zu geringe Handlungsmöglichkeiten",g=>g.stats.optionen>=48)],["optionen"]),
+  opt("Trotz Wetter hinaus","Die Arbeit muss erledigt werden.",{gesundheit:-5,erschöpfung:9,hunger:3},[],["not"]),
+  opt("Schutzunterkunft nutzen","Haus, Hof oder Kloster bieten Sicherheit.",{sicherheit:5,gesundheit:2},[condition("zu geringe Sicherheit oder Standbindung",g=>g.stats.sicherheit>=55 || estates[g.character.estate].group==="klerus")],["sicherheit"]),
+  opt("Reise absagen","Du sparst Gefahr, verlierst Gelegenheit.",{mobilitaet:-2,optionen:-2,sicherheit:3},[],["not"])
+]),
+event("seuche","Krankheit in Dorf oder Stadt","Mehrere Menschen husten, fiebern oder sterben. Angst verändert das Zusammenleben.",["krankheit","sicherheit"],["Winter","Frühling"],[],"Epidemien trafen alle, doch räumliche Enge, Versorgung und Fluchtmöglichkeiten machten Unterschiede.",[
+  opt("Rückzug organisieren","Mobilität und Besitz erlauben Distanz.",{besitz:-8,gesundheit:8,sicherheit:5,netzwerk:-2},[C.mob(55),C.wealth(35)],["mobilität"]),
+  opt("Kranke versorgen","Das stärkt Ruf, erhöht aber Risiko.",{ruf:8,netzwerk:4,gesundheit:-6,erschöpfung:7},[],["ruf"]),
+  opt("Klosterliche Fürsorge leisten","Institutionelle Routine gibt Halt.",{ruf:7,netzwerk:5,gesundheit:-3},[C.clergy],["stand"]),
+  opt("Arbeit meiden","Vorsicht mindert Gefahr, senkt Einkommen.",{gesundheit:4,besitz:-5,hunger:4},[],["not"]),
+  opt("Arzt/Apotheker bezahlen","Bezahlter Rat hilft begrenzt.",{besitz:-10,gesundheit:7},[C.wealth(38)],["besitz"])
+]),
+event("grundherr","Befehl des Grundherrn","Eine Anweisung erreicht dich: Arbeit, Abgabe, Botengang oder Gehorsam wird verlangt.",["herrschaft","abhängigkeit"],[],["abhaengig","dienst","bauern"],"Herrschaft war nicht nur Besitz, sondern konnte über Dienste, Abgaben und lokale Gerichtsbarkeit wirken.",[
+  opt("Gehorsam leisten","Du vermeidest Strafe, verlierst Kraft.",{erschöpfung:10,abhaengigkeit:3,ruf:2},[],["pflicht"]),
+  opt("Recht oder Gewohnheit anführen","Auch Abhängige konnten sich auf Herkommen berufen, wenn sie es kannten.",{recht:4,ruf:1,abhaengigkeit:-2},[condition("zu wenig Rechtsschutz/Bildung",g=>g.stats.recht+g.stats.bildung>=62)],["recht"]),
+  opt("Bittgang machen","Bitte statt Anspruch: Schonung gegen Bindung.",{abhaengigkeit:7,gesundheit:3,ruf:-1},[],["abhängigkeit"]),
+  opt("Nachbarn gemeinsam auftreten lassen","Gemeinschaft verändert Verhandlungsmacht.",{netzwerk:-5,recht:3,sicherheit:-2},[C.network(50)],["netzwerk"]),
+  opt("Sich entziehen","Mobilität hilft, aber Folgen drohen.",{mobilitaet:-3,sicherheit:-7,ruf:-6,optionen:2},[C.mob(35)],["mobilität"])
+]),
+event("hofeinladung","Einladung an den Hof","Ein Fest, Rat oder Dienst bei einer höheren Herrschaft ruft. Chancen und Risiken liegen nah beieinander.",["ruf","adel"],[],["adel","klerus"],"Hofnähe konnte Einfluss schaffen, verlangte aber standesgemäßes Auftreten, Kosten und Loyalität.",[
+  opt("Prunkvoll erscheinen","Status wird sichtbar, Geld verschwindet.",{besitz:-12,ruf:9,netzwerk:6},[C.wealth(55)],["ruf"]),
+  opt("Politische Bitte vorbringen","Netzwerke können Ämter und Schutz öffnen.",{netzwerk:-4,recht:4,optionen:4},[C.network(65)],["netzwerk"]),
+  opt("Krankheit vorschützen","Du sparst Kosten, riskierst Misstrauen.",{besitz:2,ruf:-7,sicherheit:-2},[],["not"]),
+  opt("Bescheiden teilnehmen","Du erfüllst Pflicht mit begrenztem Aufwand.",{besitz:-5,ruf:3,erschöpfung:5},[],["pflicht"]),
+  opt("Verwandtschaft vermitteln lassen","Familie und Stand wirken als politisches Netz.",{netzwerk:4,ruf:4,abhaengigkeit:2},[condition("zu wenig Stand/Ruf",g=>["adel","klerus"].includes(estates[g.character.estate].group)&&g.stats.ruf>=55)],["stand"])
+]),
+event("obrigkeit","Konflikt mit der Obrigkeit","Ein Amtmann, Rat oder Bote verlangt Gehorsam. Der Ton ist scharf.",["recht","herrschaft"],[],[],"Obrigkeit war lokal verschieden: Stadt, Herrschaft, Kirche und Krone griffen je nach Ort unterschiedlich ein.",[
+  opt("Schriftlich antworten","Bildung macht aus Unterwerfung eine Verhandlung.",{bildung:1,recht:4,ruf:2},[C.edu(55)],["bildung"]),
+  opt("Gebühr zahlen","Geld entschärft manches Verfahren.",{besitz:-9,sicherheit:4},[C.wealth(30)],["besitz"]),
+  opt("Unterordnen","Sicherheit gegen Handlungsspielraum.",{sicherheit:3,abhaengigkeit:6,optionen:-3},[],["not"]),
+  opt("Fürsprecher suchen","Netzwerk ersetzt keine Gleichheit, aber hilft.",{netzwerk:-5,recht:3,ruf:2},[C.network(48)],["netzwerk"]),
+  opt("Standesrechte betonen","Privilegierte Stellung verändert den Ton.",{recht:5,ruf:2},[condition("kein privilegierter Stand",g=>["adel","klerus"].includes(estates[g.character.estate].group))],["stand"])
+]),
+event("almosen","Betteln und Almosen","Vor Kirche, Tor oder Markt bitten Menschen um Hilfe. Vielleicht brauchst auch du Hilfe.",["armut","religion"],[],[],"Almosen waren Teil christlicher Fürsorge, aber auch mit Scham, Kontrolle und Abhängigkeit verbunden.",[
+  opt("Almosen geben","Gaben stärken Ruf und religiöse Anerkennung.",{besitz:-5,ruf:6,netzwerk:2},[C.wealth(22)],["ruf"]),
+  opt("Selbst um Hilfe bitten","Not wird gelindert, Abhängigkeit steigt.",{hunger:-8,besitz:3,abhaengigkeit:6,ruf:-3},[],["not"]),
+  opt("Kirchliche Hilfe vermitteln","Institutionen können Not sortieren und lindern.",{netzwerk:4,ruf:5,erschöpfung:2},[C.clergy],["stand"]),
+  opt("Arme wegschicken","Ordnung bleibt, Ruf leidet.",{sicherheit:2,ruf:-6},[],["not"]),
+  opt("Städtische Armenkasse nutzen","Manche Städte organisierten Hilfe über Regeln und Kassen.",{hunger:-6,recht:2,abhaengigkeit:2},[C.city],["recht"])
+]),
+event("vertrag","Ein Vertrag muss gelesen werden","Ein Kauf, Pacht, Dienst oder Erbe hängt an einem Schriftstück.",["bildung","recht"],[],[],"Schriftlichkeit war Macht: Wer lesen, rechnen oder Schreiber bezahlen konnte, hatte bessere Chancen.",[
+  opt("Selbst prüfen","Bildung schützt vor Nachteilen.",{recht:6,besitz:4,ruf:2},[C.edu(60)],["bildung"]),
+  opt("Schreiber bezahlen","Geld kauft Schriftkompetenz.",{besitz:-8,recht:5},[C.wealth(28)],["besitz"]),
+  opt("Vertrauen und siegeln","Ohne Prüfung bleibt Risiko.",{besitz:-5,recht:-4,abhaengigkeit:3},[],["not"]),
+  opt("Zunft/Rat befragen","Städtische Institutionen helfen beim Prüfen.",{netzwerk:-2,recht:4},[C.city,C.network(40)],["netzwerk"]),
+  opt("Kirchlichen Schreiber nutzen","Klerikale Schriftlichkeit wirkt als Ressource.",{bildung:2,recht:5,netzwerk:-1},[C.clergy],["stand"])
+]),
+event("erbschaft","Eine mögliche Erbschaft","Ein entfernter Verwandter hinterlässt etwas. Andere Ansprüche tauchen sofort auf.",["erbe","recht"],[],[],"Erbregeln unterschieden sich stark. Stand, Geschlecht, Ehe und lokale Rechte prägten Ansprüche.",[
+  opt("Anspruch rechtlich sichern","Rechtsschutz macht Besitz wahrscheinlicher.",{besitz:9,recht:3,ruf:2},[C.law(55)],["recht"]),
+  opt("Verwandtschaft überzeugen","Netzwerk verhindert offenen Streit.",{netzwerk:-5,besitz:6,ruf:2},[C.network(52)],["netzwerk"]),
+  opt("Auf Teil verzichten","Frieden gegen Verlust.",{besitz:2,ruf:3,netzwerk:2},[],["not"]),
+  opt("Schriftbeweis suchen","Bildung und Archivnähe helfen.",{besitz:7,recht:4,erschöpfung:3},[C.edu(58)],["bildung"]),
+  opt("Vormundschaft umgehen","Für Frauen konnte selbst vorhandener Anspruch gebunden sein.",{optionen:4,recht:2,ruf:-3},[C.woman,C.law(45)],["geschlecht"])
+]),
+event("stadtmauer","Alarm an der Stadtmauer","Tore werden geschlossen. Sicherheit und Freiheit geraten in Spannung.",["sicherheit","stadt"],[],["stadt","arm","dienst"],"Stadtmauern boten Schutz, konnten aber Zugang, Handel und Bewegung kontrollieren.",[
+  opt("Bürgerwache unterstützen","Pflicht stärkt städtischen Ruf.",{ruf:5,sicherheit:4,erschöpfung:6},[C.city],["ruf"]),
+  opt("Gebühr zahlen und hinein","Geld öffnet das Tor.",{besitz:-5,sicherheit:5},[C.wealth(18)],["besitz"]),
+  opt("Draußen bleiben","Schutz fehlt, Arbeit geht verloren.",{sicherheit:-7,hunger:3,besitz:-3},[],["not"]),
+  opt("Bekannte am Tor rufen","Netzwerk wird praktisch.",{netzwerk:-3,sicherheit:4},[C.network(42)],["netzwerk"]),
+  opt("Schutzbrief zeigen","Rechtstitel und Schriftlichkeit öffnen Wege.",{recht:3,sicherheit:5},[C.law(55)],["recht"])
+]),
+event("raeuber","Räuber auf der Straße","Auf dem Weg durch Wald oder Feld droht Gewalt.",["gewalt","reise"],[],[],"Gewaltgefahr war real, doch Begleitung, Waffenstatus, Ruf und Mobilität veränderten das Risiko.",[
+  opt("Mit Begleitung weiter","Netzwerke und Besitz sichern die Reise.",{besitz:-4,sicherheit:7,netzwerk:-2},[condition("zu wenig Besitz/Netzwerk",g=>g.stats.besitz+g.stats.netzwerk>=75)],["sicherheit"]),
+  opt("Umkehren","Du bleibst sicher, verlierst Gelegenheit.",{sicherheit:3,optionen:-2,besitz:-2},[],["not"]),
+  opt("Bewaffnet auftreten","Stand und Waffenstatus schrecken ab.",{sicherheit:6,ruf:2},[C.noble],["stand"]),
+  opt("Wertsachen abgeben","Schaden statt Verletzung.",{besitz:-10,sicherheit:2,ruf:-1},[],["not"]),
+  opt("Stadt- oder Herrschaftsschutz suchen","Rechtsschutz kann den Weg absichern.",{recht:2,sicherheit:5,besitz:-2},[C.law(50)],["recht"])
+]),
+event("jagdrecht","Wild im Wald","Ein Tier wäre Nahrung. Doch Jagdrechte sind standesgebunden und streng bewacht.",["hunger","recht"],[],["adel","bauern","abhaengig","arm"],"Jagd war häufig privilegiert. Hunger machte Wilddiebstahl verlockend, aber riskant.",[
+  opt("Rechtmäßig jagen","Standesprivileg liefert Nahrung und Ruf.",{nahrung:8,hunger:-7,ruf:2},[C.noble],["stand"]),
+  opt("Wilddiebstahl wagen","Hunger sinkt, Gefahr steigt.",{hunger:-8,nahrung:4,recht:-8,sicherheit:-7,ruf:-4},[],["not"]),
+  opt("Um Erlaubnis bitten","Bitte kann helfen, vertieft aber Abhängigkeit.",{hunger:-3,abhaengigkeit:5,ruf:-1},[C.dependent],["abhängigkeit"]),
+  opt("Fallen für Kleintiere nutzen","Eine Grauzone, abhängig von lokalen Regeln.",{nahrung:3,hunger:-4,sicherheit:-2},[],["not"]),
+  opt("Vorrat kaufen","Geld ersetzt Risiko.",{besitz:-7,hunger:-7,nahrung:3},[C.wealth(24)],["besitz"])
+]),
+event("holz","Holz sammeln im Wald","Kälte oder Herd brauchen Holz. Nutzungsrechte sind umstritten.",["winter","recht"],["Winter","Herbst"],[],"Waldnutzung war oft geregelt: Holz, Weide, Jagd und Sammeln konnten Rechte oder Verbote sein.",[
+  opt("Erlaubtes Sammelholz holen","Recht und Gewohnheit schützen dich.",{sicherheit:2,nahrung:1,erschöpfung:4},[C.law(32)],["recht"]),
+  opt("Holz kaufen","Teuer, aber sicher.",{besitz:-6,sicherheit:3,gesundheit:3},[C.wealth(20)],["besitz"]),
+  opt("Verboten schlagen","Wärme gegen Strafe.",{gesundheit:3,sicherheit:-5,recht:-5,ruf:-3},[],["not"]),
+  opt("Nachbarn teilen lassen","Netzwerk wärmt mit.",{netzwerk:-3,gesundheit:4,ruf:1},[C.network(40)],["netzwerk"]),
+  opt("Frieren","Nichts riskieren, Körper belasten.",{gesundheit:-7,erschöpfung:5,hunger:2},[],["not"])
+]),
+event("werkzeug","Ein wichtiges Werkzeug geht verloren","Ohne Werkzeug stocken Arbeit, Dienst oder Handwerk.",["arbeit","besitz"],[],[],"Werkzeuge waren Kapital. Wer Ersatz kaufen oder leihen konnte, blieb handlungsfähig.",[
+  opt("Neu kaufen","Besitz macht den Ausfall kurz.",{besitz:-10,optionen:3,erschöpfung:-2},[C.wealth(30)],["besitz"]),
+  opt("Ausleihen","Netzwerk ersetzt Besitz vorübergehend.",{netzwerk:-4,optionen:2,ruf:1},[C.network(42)],["netzwerk"]),
+  opt("Improvisieren","Du arbeitest langsamer und erschöpfter.",{erschöpfung:9,besitz:-2,ruf:-1},[],["not"]),
+  opt("Zunft um Ersatz bitten","Berufliche Solidarität hilft nicht allen.",{netzwerk:-3,optionen:4},[C.city,C.network(45)],["netzwerk"]),
+  opt("Dienstherrn melden","Versorgung kommt mit Kontrolle.",{abhaengigkeit:5,optionen:2,ruf:-1},[C.dependent],["abhängigkeit"])
+]),
+event("kleidung","Beschädigte Kleidung","Ein Riss, Schmutz oder fehlender Mantel wird sozial sichtbar.",["ruf","besitz"],[],[],"Kleidung zeigte Stand, Beruf, Ehrbarkeit und Armut. Sie war zugleich Schutz vor Wetter.",[
+  opt("Ausbessern lassen","Kleine Kosten schützen Ruf und Gesundheit.",{besitz:-4,ruf:3,gesundheit:1},[C.wealth(14)],["besitz"]),
+  opt("Prunkvoll ersetzen","Auftritt kann Macht sein.",{besitz:-12,ruf:7},[C.wealth(50)],["ruf"]),
+  opt("Selbst flicken","Billig, aber nicht immer standesgemäß.",{erschöpfung:3,ruf:-1},[],["not"]),
+  opt("Kleidung leihen","Netzwerk verdeckt Mangel.",{netzwerk:-2,ruf:2},[C.network(38)],["netzwerk"]),
+  opt("Ignorieren","Armut oder Nachlässigkeit werden bemerkt.",{ruf:-5,gesundheit:-2},[],["not"])
+]),
+event("unterkunft","Unterkunftsproblem","Dach, Bett oder Stallplatz sind unsicher: Reparatur, Kündigung oder Überfüllung drohen.",["sicherheit","armut"],[],[],"Wohnsicherheit hing stark an Besitz, Dienstverhältnis, Familie, Stadt und Herrschaft.",[
+  opt("Reparatur bezahlen","Besitz stabilisiert Alltag.",{besitz:-10,sicherheit:8,gesundheit:2},[C.wealth(32)],["besitz"]),
+  opt("Bei Verwandten unterkommen","Netzwerke schaffen Schutz.",{netzwerk:-5,sicherheit:6,abhaengigkeit:3},[C.network(45)],["netzwerk"]),
+  opt("Herrschaft um Platz bitten","Unterkunft gegen Bindung.",{sicherheit:5,abhaengigkeit:7,ruf:-1},[C.dependent],["abhängigkeit"]),
+  opt("Im Freien oder Stall schlafen","Die schlechteste Lösung bleibt manchmal die einzige.",{gesundheit:-8,erschöpfung:7,sicherheit:-5},[],["not"]),
+  opt("Klosterherberge nutzen","Religiöse Institutionen konnten Unterkunft bieten.",{sicherheit:7,gesundheit:3,netzwerk:1},[C.clergy],["stand"])
+]),
+event("ernte_schlecht","Schlechte Ernte","Regen, Frost oder Schädlinge mindern Korn und Vorrat.",["ernte","hunger"],["Herbst"],[],"Schlechte Ernten wurden überall gefürchtet, aber wer Reserven, Abgabenrechte oder Marktgeld hatte, war weniger ausgeliefert.",[
+  opt("Vorräte strecken","Planung verschiebt den Hunger.",{nahrung:-9,hunger:-5,optionen:1},[condition("zu geringe Nahrungssicherheit",g=>g.stats.nahrung>=45)],["nahrung"]),
+  opt("Korn kaufen","Geld ersetzt die eigene Ernte.",{besitz:-12,nahrung:8,hunger:-6},[C.wealth(40)],["besitz"]),
+  opt("Abgaben einziehen","Herrschaftliche Rechte verlagern Mangel.",{nahrung:8,besitz:4,ruf:-5},[C.noble],["stand"]),
+  opt("Saatgut essen","Heute satt, morgen riskant.",{hunger:-10,nahrung:-12,optionen:-3},[],["not"]),
+  opt("Nachbarschaft teilen","Gemeinschaft lindert Not.",{netzwerk:4,hunger:-4,nahrung:-5},[C.network(48)],["netzwerk"])
+]),
+event("ernte_gut","Gute Ernte","Die Arbeit war schwer, aber Korn, Obst oder Wein fallen besser aus als erwartet.",["ernte"],["Herbst"],[],"Auch gute Ernten verteilten sich ungleich: Abgaben, Besitzrechte und Marktposition entschieden mit.",[
+  opt("Vorräte anlegen","Sicherheit für kommende Tage.",{nahrung:12,hunger:-6,besitz:2},[],["nahrung"]),
+  opt("Auf dem Markt verkaufen","Marktzugang verwandelt Ernte in Geld.",{besitz:10,nahrung:-3,netzwerk:2},[C.mob(35)],["mobilität"]),
+  opt("Abgaben pünktlich leisten","Ruf steigt, Vorrat sinkt.",{nahrung:-6,abgaben:-3,ruf:5},[],["pflicht"]),
+  opt("Fest ausrichten","Gemeinschaft und Ruf wachsen.",{besitz:-5,nahrung:-4,netzwerk:7,ruf:5},[C.wealth(28)],["ruf"]),
+  opt("Überschuss einfordern","Herrschaft profitiert von bäuerlicher Arbeit.",{besitz:8,nahrung:5,ruf:-3},[C.noble],["stand"])
+]),
+event("saat","Saat im Frühling","Saatgut, Arbeit und Wetter müssen zusammenpassen. Wer jetzt versagt, spürt es später.",["arbeit","ernte"],["Frühling"],["bauern","abhaengig","adel"],"Landwirtschaft band Menschen an Jahreszeiten; Besitz an Land bedeutete nicht dieselbe Arbeit für alle.",[
+  opt("Sorgfältig säen","Kraft und Zeit erhöhen Vorratsperspektive.",{erschöpfung:8,nahrung:6,ruf:2},[],["arbeit"]),
+  opt("Knechte einsetzen","Arbeitskraft anderer schützt eigene Gesundheit.",{besitz:-7,erschöpfung:-4,nahrung:5},[C.wealth(48)],["stand"]),
+  opt("Saatgut kaufen","Besitz gleicht Mangel aus.",{besitz:-9,nahrung:7},[C.wealth(30)],["besitz"]),
+  opt("Zu knapp säen","Kurzfristig sparst du Vorrat.",{nahrung:-2,hunger:-3,optionen:-3},[],["not"]),
+  opt("Herrschaft um Aufschub bitten","Abhängigkeit bestimmt den Spielraum.",{abhaengigkeit:5,erschöpfung:-3,ruf:-1},[C.dependent],["abhängigkeit"])
+]),
+event("hitze","Hitze auf den Feldern","Sommerhitze erschwert Arbeit, Reise und Versorgung.",["wetter","gesundheit"],["Sommer"],[],"Klima und Jahreszeit trafen alle Körper, doch Ruhe, Wasser, Schatten und Vertretung waren ungleich verfügbar.",[
+  opt("Mittags ruhen","Gesundheit vor Tempo.",{gesundheit:4,erschöpfung:-6,besitz:-2},[condition("zu geringe Handlungsmöglichkeiten",g=>g.stats.optionen>=38)],["optionen"]),
+  opt("Weiterarbeiten","Der Tagesertrag bleibt, die Erschöpfung steigt.",{besitz:3,erschöpfung:10,gesundheit:-5,hunger:2},[],["not"]),
+  opt("Arbeit delegieren","Ressourcen kaufen Schatten.",{besitz:-6,gesundheit:5,ruf:1},[C.wealth(45)],["besitz"]),
+  opt("Wasser teilen","Gemeinschaft stabilisiert den Tag.",{netzwerk:4,ruf:3,erschöpfung:3},[],["netzwerk"]),
+  opt("Kloster-/Stadthof aufsuchen","Institutionelle Räume bieten Schutz.",{gesundheit:4,sicherheit:3},[condition("kein Zugang",g=>estates[g.character.estate].group==="klerus"||estates[g.character.estate].group==="stadt")],["stand"])
+]),
+event("winterkaelte","Kalter Wintermorgen","Kälte kriecht durch Mauern, Kleidung und Knochen.",["winter","gesundheit"],["Winter"],[],"Winter verstärkte Hunger, Krankheit und Arbeitsmangel besonders für schlecht Versorgte.",[
+  opt("Brennstoff kaufen","Wärme kostet.",{besitz:-8,gesundheit:6,erschöpfung:-3},[C.wealth(24)],["besitz"]),
+  opt("Vorratsraum nutzen","Gute Versorgung schützt.",{nahrung:-5,hunger:-5,gesundheit:3},[condition("zu geringe Nahrungssicherheit",g=>g.stats.nahrung>=45)],["nahrung"]),
+  opt("Zusammenrücken","Netzwerk wärmt und bindet.",{netzwerk:2,gesundheit:3,ruf:1},[C.network(35)],["netzwerk"]),
+  opt("Frieren und sparen","Kein Geldverlust, aber körperlicher Schaden.",{gesundheit:-8,erschöpfung:8,hunger:3},[],["not"]),
+  opt("Kloster- oder Hofwärme nutzen","Institution und Stand bieten Räume.",{gesundheit:6,sicherheit:3,abhaengigkeit:2},[condition("kein Zugang",g=>["adel","klerus"].includes(estates[g.character.estate].group))],["stand"])
+]),
+event("lohnarbeit","Keine Arbeit für Tagelöhner","Heute sucht niemand zusätzliche Hände. Der Lohn fällt aus.",["arbeit","armut"],["Winter","Frühling"],["arm","dienst"],"Wer kein Land, Amt oder gesichertes Handwerk hatte, lebte stärker von unsicherer Tagesarbeit.",[
+  opt("Weiter Arbeit suchen","Mobilität und Kraft schaffen Chancen.",{erschöpfung:7,besitz:3,hunger:2},[C.mob(25)],["mobilität"]),
+  opt("Almosen erbitten","Hunger sinkt, Ruf und Freiheit leiden.",{hunger:-6,abhaengigkeit:5,ruf:-3},[],["not"]),
+  opt("Dienstherrn um Vorschuss bitten","Versorgung gegen stärkere Bindung.",{besitz:4,hunger:-3,abhaengigkeit:8},[C.dependent],["abhängigkeit"]),
+  opt("Netzwerk aktivieren","Bekannte vermitteln kleine Arbeit.",{netzwerk:-4,besitz:5,ruf:1},[C.network(35)],["netzwerk"]),
+  opt("Hungern","Die schlechteste, aber mögliche Antwort.",{hunger:12,gesundheit:-5,erschöpfung:4},[],["not"])
+]),
+event("pflicht_gesundheit","Pflicht gegen Gesundheit","Du bist erschöpft oder krank, doch deine Rolle verlangt Anwesenheit.",["pflicht","gesundheit"],[],[],"Stand konnte schützen, aber auch Erwartungen erzeugen: Ehre, Dienst, Gebet, Arbeit oder Gehorsam.",[
+  opt("Pflicht erfüllen","Ruf steigt, Körper sinkt.",{ruf:5,gesundheit:-5,erschöpfung:9},[],["pflicht"]),
+  opt("Schonung begründen","Recht, Bildung oder Ruf machen Rückzug erklärbar.",{gesundheit:5,erschöpfung:-5,ruf:-1},[condition("zu wenig Ruf/Bildung/Recht",g=>g.stats.ruf+g.stats.bildung+g.stats.recht>=145)],["recht"]),
+  opt("Vertretung schicken","Delegation braucht Ressourcen.",{besitz:-6,gesundheit:4,ruf:1},[C.wealth(42)],["besitz"]),
+  opt("Gemeinschaft bitten","Netzwerk trägt den Ausfall.",{netzwerk:-4,gesundheit:4},[C.network(45)],["netzwerk"]),
+  opt("Einfach fehlen","Du schützt dich, riskierst Folgen.",{gesundheit:6,ruf:-8,abhaengigkeit:4},[],["not"])
+]),
+event("nachbarschaft","Hilfe durch Nachbarn","Ein Nachbar bietet Hilfe an, erwartet aber vielleicht später Gegenhilfe.",["netzwerk"],[],[],"Nachbarschaft war Versicherung, Kontrolle und Verpflichtung zugleich.",[
+  opt("Hilfe annehmen","Heute leichter, morgen gebundener.",{netzwerk:2,erschöpfung:-5,abhaengigkeit:3},[],["netzwerk"]),
+  opt("Gegenhilfe leisten","Solidarität kostet Zeit.",{netzwerk:7,ruf:4,erschöpfung:6},[],["netzwerk"]),
+  opt("Ablehnen","Unabhängigkeit, aber weniger Rückhalt.",{abhaengigkeit:-2,netzwerk:-5,ruf:-2},[],["not"]),
+  opt("Hilfe bezahlen","Du hältst Abstand durch Besitz.",{besitz:-5,netzwerk:2,abhaengigkeit:-1},[C.wealth(24)],["besitz"]),
+  opt("Als Herrschaft organisieren","Patronage schafft Ruf und Abhängigkeit anderer.",{ruf:5,netzwerk:4,besitz:-4},[C.noble],["stand"])
+]),
+event("lehrling","Ausbildung und Lehrling","Jemand bittet um Ausbildung oder du brauchst selbst Unterricht.",["bildung","zunft"],[],["stadt","klerus"],"Ausbildung war Zugang zu Beruf, Schrift und Status, aber auch geregelt und sozial begrenzt.",[
+  opt("Lehrgeld zahlen","Bildung kostet, zahlt sich später aus.",{besitz:-10,bildung:7,optionen:3},[C.wealth(30)],["bildung"]),
+  opt("Lehrling aufnehmen","Arbeitskraft und Verantwortung kommen zusammen.",{netzwerk:4,besitz:3,erschöpfung:4,ruf:2},[C.city],["netzwerk"]),
+  opt("Klösterlich unterrichten","Schrift und Religion stärken Autorität.",{bildung:4,ruf:5,netzwerk:3},[C.clergy],["stand"]),
+  opt("Chance verpassen","Ohne Zugang bleibt Wissen knapp.",{optionen:-2,ruf:-1},[],["not"]),
+  opt("Für Tochter/Schwester lernen lassen","Ungewöhnlich, aber je nach Stand und Ort möglich.",{bildung:5,ruf:-2,optionen:2},[C.woman,condition("zu wenig Besitz/Netzwerk",g=>g.stats.besitz+g.stats.netzwerk>=80)],["geschlecht"])
+]),
+event("loyalitaet","Loyalität wird geprüft","Ein Mächtiger erwartet Unterstützung in einem Konflikt.",["politik","ruf"],[],["adel","klerus","stadt"],"Politische Stimme war ungleich verteilt; Einfluss brachte Pflichten und Risiken.",[
+  opt("Unterstützung zusagen","Netzwerk nach oben, Risiko nach unten.",{netzwerk:6,ruf:4,sicherheit:-3},[],["netzwerk"]),
+  opt("Neutral bleiben","Du sparst Gefahr, verlierst Gunst.",{sicherheit:2,ruf:-4,netzwerk:-3},[],["not"]),
+  opt("Gegenseite diskret kontaktieren","Riskantes Spiel mit Optionen.",{optionen:4,sicherheit:-6,ruf:-3},[C.edu(50)],["bildung"]),
+  opt("Geld statt Personendienst","Besitz ersetzt Anwesenheit.",{besitz:-10,sicherheit:2,ruf:1},[C.wealth(42)],["besitz"]),
+  opt("Standespflicht betonen","Ehre und Amt machen Loyalität sichtbar.",{ruf:7,netzwerk:3,erschöpfung:4},[condition("kein passender Stand",g=>["adel","klerus"].includes(estates[g.character.estate].group))],["stand"])
+]),
+event("verwaltung","Verwaltung der Abgaben","Listen, Vorräte und Beschwerden müssen geordnet werden.",["bildung","abgabe"],[],["adel","klerus","stadt"],"Verwaltung und Schriftlichkeit waren zentrale Machtmittel vormoderner Ordnungen.",[
+  opt("Listen selbst prüfen","Bildung verhindert Betrug und stärkt Kontrolle.",{bildung:2,besitz:5,recht:3,erschöpfung:4},[C.edu(58)],["bildung"]),
+  opt("Schreiber bezahlen","Delegation gegen Kosten.",{besitz:-6,recht:4,erschöpfung:-2},[C.wealth(35)],["besitz"]),
+  opt("Härter eintreiben","Ressourcen steigen, Ruf leidet.",{besitz:8,ruf:-7,sicherheit:-3},[],["not"]),
+  opt("Milde zeigen","Ruf und Netzwerk steigen, Einnahmen sinken.",{besitz:-5,ruf:6,netzwerk:4},[],["ruf"]),
+  opt("Kirchliche Autorität nutzen","Moral und Institution stützen Forderungen.",{ruf:4,recht:3,netzwerk:2},[C.clergy],["stand"])
+]),
+event("ehre","Beleidigung der Ehre","Jemand stellt deine Ehre, Arbeit oder Frömmigkeit infrage.",["ruf","gewalt"],[],[],"Ehre war sozial wirksam, aber die erlaubten Antworten hingen von Stand, Geschlecht und Ort ab.",[
+  opt("Vermittlung suchen","Du vermeidest Eskalation und sicherst Ruf.",{ruf:4,sicherheit:3,netzwerk:-2},[C.network(38)],["netzwerk"]),
+  opt("Gerichtliche Klage","Formaler Rechtsschutz macht Gewalt weniger nötig.",{recht:4,ruf:3,besitz:-3},[C.law(45)],["recht"]),
+  opt("Drohung erwidern","Schnell, riskant, nicht für alle gleich glaubwürdig.",{ruf:2,sicherheit:-7,recht:-3},[],["not"]),
+  opt("Standesduell anbahnen","Adlige Ehre kann Gewalt ritualisieren.",{ruf:6,gesundheit:-6,sicherheit:-5},[C.noble,C.man],["stand"]),
+  opt("Ruf über Familie schützen","Geschlechterordnung verschiebt den Konflikt in Familie und Vormundschaft.",{ruf:4,abhaengigkeit:4,optionen:-1},[C.woman],["geschlecht"])
+]),
+event("klosterhilfe","Bitte um Klosterhilfe","Menschen suchen Nahrung, Pflege, Rat oder Schriftkundigkeit im Kloster.",["klerus","netzwerk"],[],["klerus"],"Klöster konnten Bildungs-, Versorgungs- und Gebetsgemeinschaften sein, aber auch hier gab es Hierarchien.",[
+  opt("Großzügig helfen","Ruf und religiöses Netzwerk wachsen.",{nahrung:-6,ruf:7,netzwerk:5},[],["netzwerk"]),
+  opt("Hilfe begrenzen","Vorräte werden geschützt, Ruf nur leicht.",{nahrung:-1,ruf:2},[],["nahrung"]),
+  opt("Schriftliche Bitte verfassen","Bildung wird zur Vermittlungsmacht.",{bildung:2,recht:3,ruf:4},[C.edu(60)],["bildung"]),
+  opt("An höhere Stelle verweisen","Institutionelle Ordnung entlastet dich.",{netzwerk:2,erschöpfung:-3,ruf:-1},[],["stand"]),
+  opt("Krankenstation öffnen","Pflege hilft, kostet Kraft und Vorrat.",{gesundheit:3,nahrung:-4,ruf:6,erschöpfung:5},[],["pflicht"])
+]),
+event("mahlzeit","Zu wenig Mahlzeit","Die tägliche Nahrung reicht kaum. Hunger wird zum Maß aller Entscheidungen.",["hunger"],[],[],"Hunger war ein gemeinsames Problem, doch Nahrungssicherheit war ungleich verteilt.",[
+  opt("Aus Vorräten essen","Reserve erfüllt ihren Zweck.",{nahrung:-6,hunger:-10,gesundheit:2},[condition("zu geringe Nahrungssicherheit",g=>g.stats.nahrung>=35)],["nahrung"]),
+  opt("Essen kaufen","Geld macht satt.",{besitz:-6,hunger:-9},[C.wealth(18)],["besitz"]),
+  opt("Teilen und bitten","Gemeinschaft gegen Scham.",{netzwerk:2,hunger:-5,abhaengigkeit:3,ruf:-1},[],["netzwerk"]),
+  opt("Auslassen","Der Körper trägt die Kosten.",{hunger:12,gesundheit:-5,erschöpfung:5},[],["not"]),
+  opt("Tafel oder Speisung nutzen","Stand oder Institution bietet Zugang.",{hunger:-8,ruf:1},[condition("kein Zugang",g=>["adel","klerus"].includes(estates[g.character.estate].group)||g.stats.netzwerk>=60)],["stand"])
+]),
+event("dienstherr","Tadel durch Dienstherrschaft","Deine Arbeit wird kritisiert. Unterkunft, Lohn oder Schutz hängen davon ab.",["dienst","abhängigkeit"],[],["dienst","arm"],"Gesinde erhielt oft Unterkunft und Versorgung, blieb aber stark von Herrschaft und Ruf abhängig.",[
+  opt("Sich entschuldigen","Du sicherst den Platz, verlierst Eigenstand.",{ruf:2,abhaengigkeit:5,sicherheit:3},[],["abhängigkeit"]),
+  opt("Mehrarbeit anbieten","Kraft gegen Sicherheit.",{erschöpfung:9,ruf:5,sicherheit:2},[],["not"]),
+  opt("Neuen Dienst suchen","Mobilität schafft Chance, aber Risiko.",{mobilitaet:-3,optionen:3,sicherheit:-4},[C.mob(30)],["mobilität"]),
+  opt("Fürsprecher holen","Netzwerk mildert die Hierarchie.",{netzwerk:-4,ruf:4,abhaengigkeit:-1},[C.network(35)],["netzwerk"]),
+  opt("Lohnforderung stellen","Rechtsschutz und Ruf machen Forderung möglich.",{besitz:4,recht:2,ruf:-2},[condition("zu wenig Ruf/Recht",g=>g.stats.ruf+g.stats.recht>=70)],["recht"])
+]),
+event("stadtgericht","Vorladung vor das Stadtgericht","Ein Streit wird verhandelt. Regeln, Gebühren und Worte zählen.",["recht","stadt"],[],["stadt"],"Städtische Rechte konnten Schutz bieten, blieben aber nicht für alle gleich zugänglich.",[
+  opt("Sachlich argumentieren","Bildung und Rechtsschutz stärken dich.",{recht:5,ruf:2},[C.edu(45)],["bildung"]),
+  opt("Gebühr zahlen","Verfahren kosten.",{besitz:-7,recht:3},[C.wealth(22)],["besitz"]),
+  opt("Zunft als Zeugen bringen","Berufliches Netzwerk schützt.",{netzwerk:-4,recht:5,ruf:2},[C.city,C.network(45)],["netzwerk"]),
+  opt("Vergleich akzeptieren","Du vermeidest Risiko, gibst etwas ab.",{besitz:-4,sicherheit:3,ruf:1},[],["not"]),
+  opt("Nicht erscheinen","Das Rechtssystem arbeitet dann gegen dich.",{recht:-8,ruf:-5,abhaengigkeit:4},[],["not"])
+]),
+event("pacht","Pacht oder Miete steigt","Für Land, Werkstatt, Stand oder Zimmer wird mehr verlangt.",["abgabe","schulden"],[],[],"Besitzlosigkeit machte Menschen abhängig von Pacht, Miete, Dienst oder Lohn.",[
+  opt("Zahlen","Teuer, aber stabil.",{besitz:-10,abhaengigkeit:-1,sicherheit:2},[C.wealth(30)],["besitz"]),
+  opt("Verhandeln","Ruf und Netzwerk schaffen Spielraum.",{netzwerk:-3,ruf:1,besitz:-4},[condition("zu wenig Ruf/Netzwerk",g=>g.stats.ruf+g.stats.netzwerk>=88)],["netzwerk"]),
+  opt("Schuld aufnehmen","Heute möglich, morgen enger.",{besitz:4,abhaengigkeit:10,ruf:-2},[],["not"]),
+  opt("Wegziehen erwägen","Mobilität ist ungleich verteilt.",{mobilitaet:-4,optionen:2,sicherheit:-3},[C.mob(45)],["mobilität"]),
+  opt("Auf altes Recht pochen","Gewohnheitsrechte können schützen.",{recht:5,besitz:-2},[C.law(48)],["recht"])
+]),
+event("wache","Nächtliche Unsicherheit","Geräusche, fremde Leute oder Gerüchte machen die Nacht unruhig.",["sicherheit"],[],[],"Sicherheit entstand aus Mauern, Waffen, Nachbarschaft, Herrschaft, Recht und Geld.",[
+  opt("Wache bezahlen","Sicherheit wird gekauft.",{besitz:-7,sicherheit:7,erschöpfung:-2},[C.wealth(28)],["besitz"]),
+  opt("Nachbarn alarmieren","Gemeinschaft schützt.",{netzwerk:-3,sicherheit:6,ruf:2},[C.network(38)],["netzwerk"]),
+  opt("Selbst wach bleiben","Sicherheit gegen Schlaf.",{sicherheit:3,erschöpfung:9,gesundheit:-2},[],["not"]),
+  opt("Tor/Haus sichern lassen","Stand und Personal helfen.",{besitz:-4,sicherheit:8},[condition("zu wenig Besitz/Stand",g=>g.stats.besitz>=50 || ["adel","klerus"].includes(estates[g.character.estate].group))],["stand"]),
+  opt("Nichts tun","Vielleicht passiert nichts; die Angst bleibt.",{sicherheit:-4,erschöpfung:3},[],["not"])
+]),
+event("brief","Ein wichtiger Brief","Eine Nachricht über Abgaben, Heirat, Handel oder Krankheit erreicht dich.",["bildung","netzwerk"],[],[],"Information war ungleich: Schrift, Boten und Lesefähigkeit bestimmten Handlungsspielräume.",[
+  opt("Selbst lesen und antworten","Schriftlichkeit spart Zeit und Abhängigkeit.",{bildung:2,optionen:4,recht:2},[C.edu(55)],["bildung"]),
+  opt("Vorlesen lassen","Netzwerk ersetzt Bildung, aber nicht kostenlos.",{netzwerk:-2,optionen:2,abhaengigkeit:1},[C.network(35)],["netzwerk"]),
+  opt("Boten bezahlen","Mobilität wird organisiert.",{besitz:-5,netzwerk:2,optionen:2},[C.wealth(20)],["besitz"]),
+  opt("Ignorieren","Unwissenheit schützt selten.",{optionen:-4,ruf:-2,recht:-2},[],["not"]),
+  opt("Kirchlichen Kanal nutzen","Klerus verfügt oft über Schrift- und Nachrichtenwege.",{netzwerk:4,bildung:1,ruf:2},[C.clergy],["stand"])
+]),
+event("marktgeruecht","Gerücht über Krieg und Preise","Am Brunnen oder Markt kursieren Nachrichten. Manche handeln früh, andere zu spät.",["markt","bildung"],[],[],"Wer Informationen prüfen und nutzen konnte, war weniger ausgeliefert.",[
+  opt("Preise vergleichen","Rechnen und Marktkenntnis helfen.",{besitz:5,nahrung:3,erschöpfung:2},[C.edu(38)],["bildung"]),
+  opt("Auf Vorrat kaufen","Besitz verwandelt Information in Sicherheit.",{besitz:-10,nahrung:12,hunger:-4},[C.wealth(38)],["besitz"]),
+  opt("Netzwerk fragen","Viele Stimmen ergeben ein Bild.",{netzwerk:-2,optionen:3},[C.network(40)],["netzwerk"]),
+  opt("Nichts unternehmen","Vielleicht war es nur Gerede.",{optionen:-1},[],["not"]),
+  opt("Gerücht politisch nutzen","Hof, Rat oder Kanzel können Gerüchte lenken.",{ruf:4,netzwerk:3,sicherheit:-2},[condition("kein Einflussstand",g=>["adel","klerus","stadt"].includes(estates[g.character.estate].group))],["stand"])
+]),
+event("abgabenlast","Mehrere Abgaben zugleich","Geldzahlung, Naturalabgabe und Arbeitsdienst fallen in dieselbe Woche.",["abgabe","hunger"],["Frühling","Herbst"],[],"Abgabenlast war im Dritten Stand besonders spürbar, aber lokale Rechte und Privilegien machten große Unterschiede.",[
+  opt("Alles leisten","Ordnung bleibt, Vorräte sinken.",{besitz:-8,nahrung:-8,abgaben:-2,ruf:3,hunger:3},[C.wealth(20)],["pflicht"]),
+  opt("Aufteilen und verhandeln","Recht und Ruf schaffen Zahlungszeit.",{abhaengigkeit:3,ruf:1,besitz:-3},[condition("zu wenig Recht/Ruf",g=>g.stats.recht+g.stats.ruf>=85)],["recht"]),
+  opt("Kredit aufnehmen","Die Gegenwart wird gerettet, Zukunft belastet.",{besitz:5,abhaengigkeit:11,ruf:-2},[],["not"]),
+  opt("Privileg geltend machen","Nicht alle Stände wurden gleich belastet.",{abgaben:-7,recht:3,ruf:1},[condition("kein privilegierter Stand",g=>["adel","klerus"].includes(estates[g.character.estate].group))],["stand"]),
+  opt("Netzwerk um Tausch bitten","Arbeit, Korn und Geld werden sozial verteilt.",{netzwerk:-5,nahrung:-3,besitz:2},[C.network(45)],["netzwerk"])
+])
+];
+
+function addMoreEvents(){
+  const extra = [
+    ["apotheke","Kräuter und Arznei","Ein Mittel gegen Schmerzen oder Husten wird angeboten.",["krankheit"],[],[],"Heilwissen reichte von Hausmitteln bis zu bezahlten Spezialisten; Zugang war ungleich."],
+    ["muehle","Stau an der Mühle","Alle brauchen Mehl, aber die Mühle arbeitet langsam.",["hunger","arbeit"],[],["bauern","abhaengig","stadt"],"Mühlenrechte und Gebühren waren wichtige Bestandteile lokaler Herrschaft."],
+    ["brunnen","Streit am Brunnen","Wasserholen wird zum sozialen Konflikt.",["streit","netzwerk"],[],[],"Alltagsorte waren auch Orte sozialer Kontrolle."],
+    ["soldforderung","Sonderforderung der Krone","Eine außerordentliche Zahlung wird begründet mit Krieg oder Hofhaltung.",["abgabe","politik"],[],[],"Monarchische Herrschaft brauchte Geld; Belastungen wurden sozial ungleich verteilt."],
+    ["familienstreit","Streit im Haushalt","Arbeit, Gehorsam oder Geld entzünden einen Konflikt.",["familie","geschlecht"],[],[],"Der Haushalt war Wirtschafts- und Herrschaftsraum zugleich."],
+    ["sonntagsruhe","Verletzte Sonntagsruhe","Arbeit am Feiertag fällt auf.",["religion","ruf"],[],[],"Religiöse Normen strukturierten Arbeit und öffentliche Anerkennung."],
+    ["krankes_tier","Krankes Nutztier","Ein Pferd, Ochse, Schwein oder Huhn wird krank.",["besitz","arbeit"],[],[],"Tiere waren Arbeitskraft, Nahrung und Vermögen."],
+    ["herrschaftsbesuch","Besuch einer hohen Person","Ein Amtsträger, Adeliger oder Geistlicher kommt vorbei.",["ruf","stand"],[],[],"Besuche machten Rangordnungen sichtbar."],
+    ["muenze","Schlechtes Geld","Münzen werden angezweifelt oder verlieren Vertrauen.",["markt","recht"],[],[],"Geldwirtschaft war wichtig, aber Vertrauen, Gewicht und Münzrecht waren nicht selbstverständlich."],
+    ["grenzgang","Grenzgang der Gemeinde","Grenzen und Rechte werden öffentlich erinnert.",["recht","netzwerk"],["Frühling"],[],"Gemeinsames Erinnern konnte Rechte sichern, besonders wo Schrift fehlte."],
+    ["fasten","Fastenzeit","Nahrung, Religion und soziale Beobachtung greifen ineinander.",["religion","hunger"],["Frühling"],[],"Fastenregeln konnten Frömmigkeit, Körper und Status verbinden."],
+    ["weinertrag","Wein oder Bier misslingt","Ein wichtiges Getränk oder Handelsgut verdirbt.",["markt","ernte"],["Herbst"],[],"Getränke waren Nahrung, Ware und Teil sozialer Feste."],
+    ["patenschaft","Bitte um Patenschaft","Eine Familie sucht soziale Bindung über Taufe oder Fürsprache.",["familie","netzwerk"],[],[],"Patenschaften stärkten soziale Netze und Verpflichtungen."],
+    ["torzeit","Das Stadttor schließt früh","Wer zu spät kommt, bleibt draußen oder zahlt.",["mobilität","sicherheit"],[],[],"Tore, Mauern und Nachtordnungen regelten Mobilität."],
+    ["arbeitsprobe","Eine Arbeit misslingt","Produkt, Feld oder Auftrag entspricht nicht den Erwartungen.",["arbeit","ruf"],[],[],"Fehler hatten je nach Reserve und sozialer Stellung sehr unterschiedliche Folgen."]
+  ];
+  extra.forEach(x=>events.push(event(x[0],x[1],x[2],x[3],x[4],x[5],x[6],[
+    opt("Mit Besitz ausgleichen","Geld oder Vorrat begrenzen den Schaden.",{besitz:-7,ruf:2,sicherheit:2},[C.wealth(25)],["besitz"]),
+    opt("Netzwerk aktivieren","Hilfe kommt aus Beziehungen.",{netzwerk:-4,ruf:3,optionen:1},[C.network(38)],["netzwerk"]),
+    opt("Recht oder Regel nutzen","Ein Anspruch wird geltend gemacht.",{recht:4,ruf:1,erschöpfung:2},[C.law(42)],["recht"]),
+    opt("Selbst die Last tragen","Die einfachste Möglichkeit ist oft die härteste.",{erschöpfung:8,gesundheit:-3,hunger:3},[],["not"]),
+    opt("Standes- oder Amtsvorteil nutzen","Privilegien bestehen aus mehr als Geld.",{optionen:3,ruf:3,abhaengigkeit:-1},[condition("kein passender Stand",g=>["adel","klerus"].includes(estates[g.character.estate].group) || g.stats.optionen>=65)],["stand"])
+  ])));
+}
+addMoreEvents();
+
+function availableOptions(ev){
+  return availableOptionsFor(ev, game);
+}
+function availableOptionsFor(ev, actor){
+  return ev.options.map(o=>{
+    const failed = (o.req||[]).filter(r=>!r.test(actor));
+    return {...o, available:failed.length===0, reason:failed.map(f=>f.label).join(", ")};
+  });
+}
+function scoreEvent(ev){
+  const group = estates[game.character.estate].group;
+  let s = 10;
+  if(ev.groups.length && ev.groups.includes(group)) s += 25;
+  if(ev.season.length && ev.season.includes(game.season)) s += 20;
+  if(ev.id === game.lastEvent) s -= 1000;
+  if(game.stats.hunger>55 && ev.tags.includes("hunger")) s += 25;
+  if(game.stats.gesundheit<45 && ev.tags.includes("krankheit")) s += 18;
+  if(game.stats.abhaengigkeit>65 && (ev.tags.includes("herrschaft") || ev.tags.includes("abgabe"))) s += 18;
+  if(game.stats.besitz<25 && (ev.tags.includes("armut") || ev.tags.includes("hunger") || ev.tags.includes("schulden"))) s += 22;
+  if(game.stats.besitz>60 && (ev.tags.includes("ruf") || ev.tags.includes("politik") || ev.tags.includes("stand"))) s += 12;
+  if(game.character.gender==="weiblich" && ev.tags.includes("geschlecht")) s += 12;
+  if(game.season==="Winter" && (ev.tags.includes("winter") || ev.tags.includes("krankheit") || ev.tags.includes("hunger"))) s += 12;
+  return Math.max(1,s);
+}
+function chooseEvent(){
+  const weighted = events.map(ev=>({ev,w:scoreEvent(ev)}));
+  let total = weighted.reduce((a,b)=>a+b.w,0), roll = rand()*total;
+  for(const item of weighted){ roll -= item.w; if(roll<=0) return item.ev; }
+  return weighted[0].ev;
+}
+function applyEffects(effects, sourceTag, actor=game){
+  const actual = {};
+  Object.entries(effects||{}).forEach(([k,v])=>{
+    const key = k === "erschöpfung" ? "erschoepfung" : k;
+    if(actor.stats[key] == null) actor.stats[key] = 50;
+    const before = actor.stats[key];
+    actor.stats[key] = clamp(before + v);
+    actual[key] = actor.stats[key] - before;
+  });
+  if(sourceTag){
+    actor.privilegeHelp[sourceTag] = (actor.privilegeHelp[sourceTag]||0)+1;
+  }
+  return actual;
+}
+function passiveDayEffects(actor=game){
+  const s = actor.stats;
+  let e = {hunger:2, erschoepfung:2};
+  if(game.season==="Winter") Object.assign(e,{hunger:4, gesundheit:-3, nahrung:-3});
+  if(game.season==="Frühling") Object.assign(e,{erschoepfung:4, abgaben:1});
+  if(game.season==="Sommer") Object.assign(e,{erschoepfung:3, hunger:2});
+  if(game.season==="Herbst") Object.assign(e,{nahrung:2, abgaben:2});
+  if(s.hunger>62) e.gesundheit = (e.gesundheit||0) - 6;
+  if(s.erschoepfung>70) e.gesundheit = (e.gesundheit||0) - 4;
+  if(s.abhaengigkeit>75) e.optionen = (e.optionen||0) - 2;
+  if(s.ruf>65) e.netzwerk = (e.netzwerk||0) + 1;
+  if(s.bildung>65) e.optionen = (e.optionen||0) + 1;
+  applyEffects(e, null, actor);
+}
+function recalcOptions(actor=game){
+  const s = actor.stats;
+  let base = estates[actor.character.estate].base.optionen;
+  base += (s.besitz-50)*.08 + (s.recht-50)*.1 + (s.bildung-50)*.1 + (s.netzwerk-50)*.09 + (s.mobilitaet-50)*.07 + (s.ruf-50)*.06;
+  base -= Math.max(0,s.hunger-50)*.08 + Math.max(0,s.erschoepfung-55)*.07 + Math.max(0,s.abhaengigkeit-60)*.08;
+  if(actor.character.gender==="weiblich") base -= 3;
+  if(actor.character.family==="verwitwet") base += 4;
+  actor.stats.optionen = clamp(base);
+}
+function startGame(){
+  const estate = $("estateInput").value, gender = $("genderInput").value, family = $("familyInput").value;
+  const name = $("nameInput").value.trim() || pickName(gender, estate);
+  const player = createActor("player", name, estate, gender, family, true);
+  game = {
+    version:1, seed:(Date.now() ^ Math.floor(Math.random()*1e9))>>>0,
+    character:player.character, stats:player.stats, actors:[],
+    chronicle:[], lastEvent:null, currentEvent:null, selectedToday:false,
+    day:1, phaseIndex:0, season:"Frühling",
+    optionCounts:[], badChoices:0, privilegeHelp:{}, restrictionHits:{}, ended:false
+  };
+  game.actors = [player, ...createComparisonActors(estate)];
+  syncPlayer();
+  nextEvent();
+  showGame();
+}
+function createActor(id, name, estate, gender, family, isPlayer=false){
+  return {
+    id, isPlayer, lastChoice:null, availableNow:0,
+    character:{name,estate,gender,family,role:roleName(estate,gender,family)},
+    stats:calculateStart(estate,gender,family),
+    optionCounts:[], badChoices:0, privilegeHelp:{}, restrictionHits:{}
+  };
+}
+function createComparisonActors(playerEstate){
+  const names = Object.keys(estates);
+  const rank = e => estates[e].base.optionen + estates[e].base.besitz*.45 + estates[e].base.recht*.35 + estates[e].base.nahrung*.25 - estates[e].base.abhaengigkeit*.25;
+  const playerRank = rank(playerEstate);
+  const higher = names.filter(e=>e!==playerEstate && rank(e)>playerRank).sort((a,b)=>rank(b)-rank(a));
+  const lower = names.filter(e=>e!==playerEstate && rank(e)<=playerRank).sort((a,b)=>rank(a)-rank(b));
+  const chosen = [];
+  chosen.push(higher.length ? higher[Math.floor(rand()*Math.min(3,higher.length))] : names.find(e=>e!==playerEstate));
+  chosen.push(lower.length ? lower[Math.floor(rand()*Math.min(3,lower.length))] : names.find(e=>e!==playerEstate && e!==chosen[0]));
+  return chosen.map((estate, i)=>{
+    const gender = rand() > .5 ? "weiblich" : "männlich";
+    const family = suggestFamily(estate, gender);
+    const label = i===0 ? "Vergleich A" : "Vergleich B";
+    return createActor("ai"+i, label + ": " + pickName(gender, estate), estate, gender, family, false);
+  });
+}
+function suggestFamily(estate, gender){
+  const group = estates[estate].group;
+  if(group==="klerus") return "im Kloster / geistlicher Stand";
+  if(group==="dienst" && rand()>.25) return "im Dienst";
+  if(gender==="weiblich" && rand()>.72) return "verwitwet";
+  return rand()>.5 ? "verheiratet" : "unverheiratet";
+}
+function syncPlayer(){
+  if(!game || !game.actors) return;
+  const player = game.actors[0];
+  game.character = player.character;
+  game.stats = player.stats;
+  game.optionCounts = player.optionCounts;
+  game.badChoices = player.badChoices;
+  game.privilegeHelp = player.privilegeHelp;
+  game.restrictionHits = player.restrictionHits;
+}
+function pickName(gender, estate){
+  const male = ["Konrad","Jakob","Ulrich","Matthias","Henne","Peter","Jean","Martin"];
+  const female = ["Agnes","Margarete","Elsbeth","Katharina","Anna","Greda","Isabeau","Clara"];
+  const list = gender==="weiblich"?female:male;
+  return game ? pick(list) : list[Math.floor(Math.random()*list.length)];
+}
+function nextEvent(){
+  game.season = seasonFor(game.day);
+  const actors = game.actors || [game];
+  actors.forEach(actor=>{
+    if(game.phaseIndex === 0) passiveDayEffects(actor);
+    recalcOptions(actor);
+    actor.lastChoice = null;
+  });
+  syncPlayer();
+  const ev = chooseEvent();
+  game.currentEvent = ev.id;
+  game.lastEvent = ev.id;
+  game.selectedToday = false;
+  actors.forEach(actor=>{
+    const av = availableOptionsFor(ev, actor);
+    actor.availableNow = av.filter(o=>o.available).length;
+    actor.optionCounts.push(actor.availableNow);
+    av.filter(o=>!o.available).forEach(o=>o.reason.split(", ").filter(Boolean).forEach(r=>actor.restrictionHits[r]=(actor.restrictionHits[r]||0)+1));
+  });
+  syncPlayer();
+}
+function chooseOption(index){
+  if(game.selectedToday || game.ended) return;
+  const ev = events.find(e=>e.id===game.currentEvent);
+  const player = game.actors ? game.actors[0] : game;
+  const opts = availableOptionsFor(ev, player);
+  const o = opts[index];
+  if(!o || !o.available) return;
+  const tag = (o.tags||[]).find(t=>["besitz","recht","bildung","mobilität","netzwerk","stand","nahrung","sicherheit","ruf"].includes(t));
+  applyEffects(o.effects, tag, player);
+  player.lastChoice = {title:o.title, text:o.text, tags:o.tags||[], available:opts.filter(x=>x.available).length};
+  if((o.tags||[]).includes("not")) player.badChoices++;
+  recalcOptions(player);
+  if(game.actors) game.actors.slice(1).forEach(actor=>autoChooseForActor(actor, ev));
+  syncPlayer();
+  game.selectedToday = true;
+  game.chronicle.unshift({
+    day:game.day, season:game.season, phase:phases[game.phaseIndex],
+    title:ev.title, choice:o.title, text:o.text, stats:copy(player.stats),
+    comparisons:(game.actors||[]).slice(1).map(a=>({name:a.character.name, estate:a.character.estate, choice:a.lastChoice?.title || "keine Handlung", available:a.availableNow}))
+  });
+  if(player.stats.gesundheit<=0){ endGame(); return; }
+  render();
+}
+function autoChooseForActor(actor, ev){
+  const opts = availableOptionsFor(ev, actor);
+  const available = opts.filter(o=>o.available);
+  actor.availableNow = available.length;
+  const chosen = available.length ? available.sort((a,b)=>scoreOptionForActor(b, actor)-scoreOptionForActor(a, actor))[0] : null;
+  if(!chosen){
+    actor.lastChoice = {title:"keine verfügbare Option", text:"Alle sichtbaren Optionen waren gesperrt.", tags:["not"], available:0};
+    actor.badChoices++;
+    return;
+  }
+  const tag = (chosen.tags||[]).find(t=>["besitz","recht","bildung","mobilität","netzwerk","stand","nahrung","sicherheit","ruf"].includes(t));
+  applyEffects(chosen.effects, tag, actor);
+  if((chosen.tags||[]).includes("not")) actor.badChoices++;
+  actor.lastChoice = {title:chosen.title, text:chosen.text, tags:chosen.tags||[], available:available.length};
+  recalcOptions(actor);
+}
+function scoreOptionForActor(o, actor){
+  const s = actor.stats;
+  let score = 0;
+  Object.entries(o.effects||{}).forEach(([raw,v])=>{
+    const k = raw === "erschöpfung" ? "erschoepfung" : raw;
+    const danger = harmfulStats.has(k);
+    let weight = ({gesundheit:3.2,hunger:2.8,erschoepfung:2.2,sicherheit:2,nahrung:1.8,besitz:1.4,recht:1.5,bildung:1.3,netzwerk:1.4,ruf:1.2,optionen:1.6,abhaengigkeit:1.8,abgaben:1.5}[k] || 1);
+    if(k==="hunger" && s.hunger>55) weight += 1.5;
+    if(k==="gesundheit" && s.gesundheit<50) weight += 1.5;
+    if(k==="besitz" && s.besitz<25 && v<0) weight += 1.2;
+    score += danger ? -v*weight : v*weight;
+  });
+  if((o.tags||[]).includes("not")) score -= 12;
+  if((o.tags||[]).includes("stand")) score += estates[actor.character.estate].group==="adel" || estates[actor.character.estate].group==="klerus" ? 6 : 0;
+  return score;
+}
+function nextDay(){
+  if(game.ended) return;
+  if(!game.selectedToday){ alert("Wähle zuerst eine Handlung für diesen Tag."); return; }
+  if(game.phaseIndex < phases.length-1){
+    game.phaseIndex++;
+  } else {
+    game.day++;
+    game.phaseIndex = 0;
+  }
+  if(game.day>MAX_DAYS){ endGame(); return; }
+  nextEvent();
+  render();
+}
+function endGame(){
+  game.ended = true;
+  $("gameScreen").classList.add("hidden");
+  $("createScreen").classList.add("hidden");
+  $("endScreen").classList.remove("hidden");
+  renderEnd();
+}
+function saveGame(){ if(!game){alert("Kein Spielstand aktiv.");return;} localStorage.setItem(SAVE_KEY, JSON.stringify(game)); alert("Spielstand gespeichert."); }
+function loadGame(){
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(!raw){ alert("Kein gespeicherter Spielstand gefunden."); return; }
+  try{ game = JSON.parse(raw); ensureActors(); showGame(); if(game.ended) endGame(); }catch(e){ alert("Spielstand konnte nicht geladen werden."); }
+}
+function ensureActors(){
+  if(game.actors && game.actors.length) { syncPlayer(); return; }
+  const player = createActor("player", game.character.name, game.character.estate, game.character.gender, game.character.family, true);
+  player.stats = game.stats || player.stats;
+  player.optionCounts = game.optionCounts || [];
+  player.badChoices = game.badChoices || 0;
+  player.privilegeHelp = game.privilegeHelp || {};
+  player.restrictionHits = game.restrictionHits || {};
+  game.actors = [player, ...createComparisonActors(game.character.estate)];
+  syncPlayer();
+}
+function deleteSave(){ localStorage.removeItem(SAVE_KEY); alert("Gespeicherter Spielstand gelöscht."); }
+function newGame(){
+  game = null;
+  $("gameScreen").classList.add("hidden"); $("endScreen").classList.add("hidden"); $("createScreen").classList.remove("hidden");
+  renderPreview();
+}
+function showGame(){
+  $("createScreen").classList.add("hidden"); $("endScreen").classList.add("hidden"); $("gameScreen").classList.remove("hidden");
+  render();
+}
+function render(){
+  renderIdentity(); renderStats(); renderEvent(); renderChronicle();
+}
+function renderIdentity(){
+  const c = game.character;
+  $("identity").innerHTML = `
+    <div class="role">${esc(c.name)} · ${esc(c.role)}</div>
+    <div class="chips">
+      <span class="chip"><span class="term" data-tip="${termTips.Stand}">Stand</span>: ${esc(c.estate)}</span>
+      <span class="chip">${esc(c.gender)}</span><span class="chip">${esc(c.family)}</span>
+      <span class="chip">Tag ${game.day}/${MAX_DAYS}</span><span class="chip">${game.season}</span>
+    </div>
+    <div class="notice">Modell: Europa ca. 13.–18. Jahrhundert, Schwerpunkt Ständegesellschaft, Grundherrschaft und monarchische Ordnung.</div>`;
+}
+function renderStats(){
+  $("stats").innerHTML = Object.keys(statLabels).map(k=>{
+    const v = clamp(game.stats[k]);
+    const bad = harmfulStats.has(k) ? v>62 : v<35;
+    const mid = harmfulStats.has(k) ? v>42 && v<=62 : v>=35 && v<58;
+    return `<div class="stat"><div class="statHead"><span>${statLabels[k]}</span><span>${v}</span></div><div class="bar"><div class="fill ${bad?'bad':mid?'mid':''}" style="width:${v}%"></div></div></div>`;
+  }).join("");
+}
+function renderEvent(){
+  const ev = events.find(e=>e.id===game.currentEvent);
+  const opts = availableOptions(ev);
+  const advanceLabel = game.phaseIndex === phases.length-1 ? "Nächster Tag" : "Nächste Phase";
+  const summary = game.selectedToday ? `<div class="daySummary"><b>Folge:</b> Die Entscheidung ist getroffen. Werte und Chronik wurden aktualisiert.<br><button class="btn primary" onclick="nextDay()">${advanceLabel}</button></div>` : "";
+  $("eventCard").innerHTML = `
+    <div class="phase"><span class="phaseBadge">${phases[game.phaseIndex]}</span><span class="chip">${game.season}</span></div>
+    <h2>${esc(ev.title)}</h2>
+    <div class="eventText">${decorate(esc(ev.desc))}</div>
+    ${renderActorComparison()}
+    <div class="options">${opts.map((o,i)=>renderOption(o,i)).join("")}</div>
+    <div class="info"><b>Historischer Hinweis:</b> ${decorate(esc(ev.hint))}</div>
+    ${summary}`;
+}
+function renderActorComparison(){
+  if(!game.actors) return "";
+  return `<div class="compareGrid">${game.actors.map((actor,i)=>`
+    <div class="actorCard ${actor.isPlayer?'player':''}">
+      <b>${actor.isPlayer ? "Du" : "Automatisch"}: ${esc(actor.character.name)}</b>
+      <div class="actorMeta">${esc(actor.character.estate)} · ${esc(actor.character.gender)} · ${esc(actor.character.family)}<br>${actor.availableNow||0} verfügbare Optionen in dieser Phase</div>
+      <div class="actorStats">
+        <span>Besitz ${clamp(actor.stats.besitz)}</span><span>Recht ${clamp(actor.stats.recht)}</span><span>Bildung ${clamp(actor.stats.bildung)}</span><span>Netz ${clamp(actor.stats.netzwerk)}</span>
+      </div>
+      <div class="actorChoice">${actor.lastChoice ? `<b>Wahl:</b> ${esc(actor.lastChoice.title)}` : (actor.isPlayer ? "Du entscheidest diese Phase." : "Wartet auf deine Entscheidung.")}</div>
+    </div>`).join("")}</div>`;
+}
+function renderOption(o,i){
+  const eff = Object.entries(o.effects||{}).map(([k,v])=>`<span class="effect ${v<0?'neg':''}">${statLabels[k==="erschöpfung"?"erschoepfung":k]||k} ${v>0?"+":""}${v}</span>`).join("");
+  return `<button class="option" ${o.available && !game.selectedToday ? `onclick="chooseOption(${i})"` : "disabled"}>
+    <div class="optionTitle"><span class="icon">${iconFor(o.tags)}</span><span>${esc(o.title)}</span></div>
+    <div>${esc(o.text)}</div>
+    ${o.available ? "" : `<div class="locked">Nicht möglich: ${esc(o.reason||"Voraussetzung fehlt")}</div>`}
+    <div class="effects">${eff}</div>
+  </button>`;
+}
+function iconFor(tags=[]){
+  if(tags.includes("besitz")) return "M"; if(tags.includes("recht")) return "§"; if(tags.includes("bildung")) return "B";
+  if(tags.includes("netzwerk")) return "N"; if(tags.includes("stand")) return "S"; if(tags.includes("not")) return "!";
+  if(tags.includes("nahrung")) return "K"; if(tags.includes("sicherheit")) return "W"; return "•";
+}
+function renderChronicle(){
+  $("chronicle").innerHTML = game.chronicle.length ? game.chronicle.map(e=>`
+    <div class="entry">
+      <small>Tag ${e.day} · ${e.season} · ${esc(e.phase)}</small>
+      <b>${esc(e.title)}</b>
+      <div class="entryChoice">${esc(e.choice)}</div>
+      <div class="entryText">${esc(e.text)}</div>
+      ${e.comparisons?`<div class="entryCompare">${e.comparisons.map(c=>`<span>${esc(c.name)} (${esc(c.estate)}): ${esc(c.choice)} · ${c.available} Optionen</span>`).join("")}</div>`:""}
+    </div>
+  `).join("") : `<p class="subtitle">Noch keine Entscheidung protokolliert.</p>`;
+}
+function renderEnd(){
+  const avg = game.optionCounts.length ? (game.optionCounts.reduce((a,b)=>a+b,0)/game.optionCounts.length).toFixed(1) : "0";
+  const best = topKey(game.privilegeHelp) || "keine eindeutige Ressource";
+  const restrict = topKey(game.restrictionHits) || "keine eindeutige Sperre";
+  const actorRows = (game.actors||[game]).map(actor=>{
+    const aAvg = actor.optionCounts.length ? (actor.optionCounts.reduce((a,b)=>a+b,0)/actor.optionCounts.length).toFixed(1) : "0";
+    return `<div class="mini"><b>${actor.isPlayer ? "Du" : "Vergleich"}: ${esc(actor.character.name)}</b><span>${esc(actor.character.estate)}</span><br><small>Ø Optionen: ${aAvg} · Notoptionen: ${actor.badChoices||0}<br>Hilfe: ${labelHelp(topKey(actor.privilegeHelp)||"keine eindeutige Ressource")}<br>Sperre: ${esc(topKey(actor.restrictionHits)||"keine eindeutige Sperre")}</small></div>`;
+  }).join("");
+  $("endReport").innerHTML = `
+    <h2>Auswertung</h2>
+    <p class="notice">Die Ordnung konnte aus damaliger Sicht als normal, gottgegeben, hergebracht oder rechtlich geregelt erscheinen; aus heutiger Perspektive zeigt die Simulation ungleiche Rechte und Chancen.</p>
+    <div class="endGrid">
+      <div class="mini"><b>Überlebte Tage</b><span>${Math.min(game.day,MAX_DAYS)}</span></div>
+      <div class="mini"><b>Ø verfügbare Optionen</b><span>${avg}</span></div>
+      <div class="mini"><b>Schlechte Notoptionen</b><span>${game.badChoices}</span></div>
+      <div class="mini"><b>Stärkste Hilfe</b><span>${labelHelp(best)}</span></div>
+      <div class="mini"><b>Stärkste Einschränkung</b><span>${esc(restrict)}</span></div>
+      <div class="mini"><b>Ende</b><span>${game.stats.gesundheit<=0?"Gesundheit auf 0":"30 Tage abgeschlossen"}</span></div>
+    </div>
+    <h3>Vergleich der Figuren</h3>
+    <div class="endGrid">${actorRows}</div>
+    <h3>Endwerte</h3><div id="endStats"></div>
+    <h3>Reflexionsfragen</h3>
+    <div class="questionList">
+      <div>Welche Probleme hatten alle Figuren gemeinsam?</div><div>Welche Figur konnte Probleme am leichtesten lösen?</div>
+      <div>Welche Rolle spielte Besitz?</div><div>Welche Rolle spielte Rechtsschutz?</div><div>Welche Rolle spielte Geschlecht?</div>
+      <div>Welche Rolle spielte Bildung?</div><div>Welche Rolle spielte Abhängigkeit?</div>
+      <div>War die Ordnung für die Menschen damals selbstverständlich?</div><div>Warum ist Gleichheit vor dem Gesetz historisch bedeutsam?</div>
+    </div>
+    <p class="notice">Vergleiche verschiedene Spielstände: Wer löste Probleme mit Geld, Stand, Recht, Bildung oder Netzwerken, und wer musste Nachteile hinnehmen?</p>
+    <button class="btn primary" onclick="newGame()">Neues Spiel</button>`;
+  $("endStats").innerHTML = Object.keys(statLabels).map(k=>`<div class="stat"><div class="statHead"><span>${statLabels[k]}</span><span>${clamp(game.stats[k])}</span></div><div class="bar"><div class="fill" style="width:${clamp(game.stats[k])}%"></div></div></div>`).join("");
+}
+function topKey(obj){ return Object.entries(obj||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]; }
+function labelHelp(k){ return ({besitz:"Besitz/Geld",recht:"Rechtsschutz",bildung:"Bildung/Schrift",mobilität:"Mobilität",netzwerk:"Netzwerke",stand:"Stand/Privileg",nahrung:"Nahrungssicherheit",sicherheit:"Schutz/Sicherheit",ruf:"Ruf"})[k] || esc(k); }
+function renderPreview(){
+  const estate = $("estateInput").value, gender = $("genderInput").value, family = $("familyInput").value;
+  const s = calculateStart(estate, gender, family);
+  $("rolePreview").innerHTML = [
+    ["Rolle",roleName(estate,gender,family)],["Besitz",s.besitz],["Rechtsschutz",s.recht],["Bildung",s.bildung],
+    ["Nahrung",s.nahrung],["Mobilität",s.mobilitaet],["Abhängigkeit",s.abhaengigkeit],["Optionen",s.optionen]
+  ].map(([a,b])=>`<div class="mini"><b>${a}</b><span>${esc(String(b))}</span></div>`).join("");
+}
+function decorate(text){
+  return text.replace(/\b(Zehnt|Frondienst|Grundherrschaft|Zunft|Rechtsschutz|Stand|Privilegien|Privileg)\b/g, m=>{
+    const key = m==="Privilegien" ? "Privileg" : m;
+    return `<span class="term" data-tip="${termTips[key]}">${m}</span>`;
+  });
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function $(id){ return document.getElementById(id); }
+
+Object.keys(estates).forEach(e=>{ const o=document.createElement("option"); o.value=e; o.textContent=e; $("estateInput").appendChild(o); });
+["estateInput","genderInput","familyInput"].forEach(id=>$(id).addEventListener("change",renderPreview));
+$("startBtn").addEventListener("click",startGame);
+$("saveBtn").addEventListener("click",saveGame);
+$("loadBtn").addEventListener("click",loadGame);
+$("newBtn").addEventListener("click",newGame);
+$("deleteBtn").addEventListener("click",deleteSave);
+renderPreview();
+window.chooseOption = chooseOption; window.nextDay = nextDay; window.newGame = newGame;
+</script>
+</body>
+</html>
